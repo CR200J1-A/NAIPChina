@@ -316,6 +316,9 @@
           <button id="btnChinaAirports" class="tool-btn" title="显示/隐藏全国民航机场 (254座)">
             <span>全国机场</span>
           </button>
+          <button id="btnTmaSectors" class="tool-btn" style="color:#a78bfa;" title="显示/隐藏全国进近与终端管制区扇区 (2613期 · 293个扇区)">
+            <span>进近扇区</span>
+          </button>
           <a href="./waypoints.html" class="tool-btn" style="text-decoration:none;" title="打开独立的全国航路点总览页面">
             <span>全国航路点 ↗</span>
           </a>
@@ -397,6 +400,37 @@
           <input id="airportSearchInput" type="text" placeholder="搜索四字码、三字码或机场名 (如 ZBAA, 浦东, 拉萨)..." />
         </div>
         <div id="airportSearchResults" class="airway-search-results hidden"></div>
+      </div>
+
+      <!-- Floating China TMA / APP Sectors Control Panel (NAIP 2613 ENR 2.1.5) -->
+      <div id="tmaSectorsPanel" class="airways-panel hidden">
+        <div class="airways-panel-header">
+          <strong>进近/终端管制扇区 <span id="tmaSectorsTotalTag" class="count-badge">0</span></strong>
+          <div class="airways-header-btns">
+            <label class="checkbox-label" style="font-size:11px;margin-right:4px;">
+              <input type="checkbox" id="chkTmaLabels" checked />
+              <span>代号</span>
+            </label>
+            <label class="checkbox-label" style="font-size:11px;margin-right:4px;">
+              <input type="checkbox" id="chkTmaOnlyMatched" />
+              <span>仅显筛选</span>
+            </label>
+            <button id="btnCloseTmaPanel" class="btn btn-ghost btn-xs" title="隐藏面板（保留扇区图层）">×</button>
+          </div>
+        </div>
+        <div id="tmaQuickChips" class="airway-series-chips">
+          <button type="button" class="pill" data-tmaq="杭州">杭州进近</button>
+          <button type="button" class="pill" data-tmaq="上海">上海</button>
+          <button type="button" class="pill" data-tmaq="北京">北京</button>
+          <button type="button" class="pill" data-tmaq="广州">广州</button>
+          <button type="button" class="pill" data-tmaq="成都">成都</button>
+          <button type="button" class="pill" data-tmaq="西安">西安</button>
+          <button type="button" class="pill active" data-tmaq="">全部全国</button>
+        </div>
+        <div class="airways-search-row">
+          <input id="tmaSearchInput" type="text" placeholder="搜索管制区/扇区/频率 (如 杭州, ZSHCAP, 120.05)..." />
+        </div>
+        <div id="tmaSearchResults" class="airway-search-results hidden"></div>
       </div>
 
       <!-- Legend & Cursor Coordinates Bar -->

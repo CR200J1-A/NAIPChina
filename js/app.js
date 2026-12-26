@@ -2530,6 +2530,202 @@ airportSearchInput.addEventListener('input', () => {
   });
 });
 
+// ======================= CHINA TMA / APP SECTORS (NAIP 2613 ENR 2.1.5) =======================
+(function initTmaSectorsOverlay() {
+  const btnTmaSectors = document.getElementById('btnTmaSectors');
+  const tmaPanel = document.getElementById('tmaSectorsPanel');
+  const btnCloseTma = document.getElementById('btnCloseTmaPanel');
+  const tmaTotalTag = document.getElementById('tmaSectorsTotalTag');
+  const chkTmaLabels = document.getElementById('chkTmaLabels');
+  const chkTmaOnlyMatched = document.getElementById('chkTmaOnlyMatched');
+  const tmaSearchInput = document.getElementById('tmaSearchInput');
+  const tmaSearchResults = document.getElementById('tmaSearchResults');
+  const tmaQuickChips = document.getElementById('tmaQuickChips');
+  if (!btnTmaSectors || !tmaPanel) return;
+
+  const tmaLayer = L.layerGroup().addTo(map);
+  const tmaLabelLayer = L.layerGroup().addTo(map);
+  const tmaState = {
+    visible: false,
+    loaded: false,
+    entries: [],
+    activeIdx: -1,
+  };
+  const PALETTE = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#e11d48', '#0891b2', '#4f46e5', '#65a30d', '#c026d3', '#ea580c', '#2563eb', '#0d9488'];
+  const areaColors = new Map();
+  const getColor = (area) => {
+    if (!areaColors.has(area)) areaColors.set(area, PALETTE[areaColors.size % PALETTE.length]);
+    return areaColors.get(area);
+  };
+
+  async function ensureTmaLoaded() {
+    if (tmaState.loaded) return true;
+    try {
+      showStatus('正在加载全国 2613 期进近与终端管制区扇区 (293 个)...');
+      const r = await fetch('./data/china_tma_app_sectors_2613.geojson');
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const geo = await r.json();
+      const feats = geo.features || [];
+      tmaState.entries = feats.map((feat, idx) => {
+        const p = feat.properties || {};
+        const color = getColor(p.area || p.name || 'TMA');
+        const latlngs = (feat.geometry?.coordinates?.[0] || []).map(([lon, lat]) => [lat, lon]);
+        const poly = L.polygon(latlngs, {
+          color,
+          weight: 1.8,
+          fillColor: color,
+          fillOpacity: 0.14,
+        });
+        poly.bindPopup(
+          `<div style="font-size:12px;line-height:1.5;min-width:210px;">
+            <strong style="color:#0284c7;">${p.name || ''} ${p.code ? '(' + p.code + ')' : ''}</strong><br/>
+            管制区：${p.area || '—'}（${p.areaType || ''}）<br/>
+            情报区：${p.fir || '—'}<br/>
+            垂直范围：<b>${p.vertical || '—'}</b><br/>
+            主用频率：<b>${p.mainFreq || '—'}</b><br/>
+            备用频率：${p.stbyFreq || '—'}<br/>
+            服务时间：${p.hours || '—'}<br/>
+            备注：${p.remark || '—'}
+          </div>`
+        );
+        poly.on('click', () => highlightSector(idx, false));
+        const center = poly.getBounds().getCenter();
+        const lbl = L.tooltip({ permanent: true, direction: 'center', className: 'airport-map-label' })
+          .setLatLng(center)
+          .setContent(p.code || p.name || '');
+        return { idx, p, poly, lbl, color };
+      });
+      tmaState.loaded = true;
+      if (tmaTotalTag) tmaTotalTag.textContent = tmaState.entries.length;
+      showStatus(`已加载全国 2613 期进近/终端管制扇区 ${tmaState.entries.length} 个`);
+      return true;
+    } catch (err) {
+      showStatus(`加载进近扇区失败: ${err.message}`, true);
+      return false;
+    }
+  }
+
+  function highlightSector(idx, fly = true) {
+    if (tmaState.activeIdx >= 0 && tmaState.entries[tmaState.activeIdx]) {
+      tmaState.entries[tmaState.activeIdx].poly.setStyle({ weight: 1.8, fillOpacity: 0.14 });
+    }
+    tmaState.activeIdx = idx;
+    const cur = tmaState.entries[idx];
+    if (!cur) return;
+    cur.poly.setStyle({ weight: 3.5, fillOpacity: 0.32 });
+    cur.poly.bringToFront();
+    if (fly) {
+      map.fitBounds(cur.poly.getBounds().pad(0.25));
+      cur.poly.openPopup();
+    }
+  }
+
+  function renderTmaSectors() {
+    tmaLayer.clearLayers();
+    tmaLabelLayer.clearLayers();
+    if (!tmaState.visible) return;
+    const q = (tmaSearchInput?.value || '').trim().toLowerCase();
+    const onlyMatched = Boolean(chkTmaOnlyMatched?.checked);
+    const showLbl = Boolean(chkTmaLabels?.checked) && map.getZoom() >= 6;
+
+    const matched = tmaState.entries.filter(({ p }) => {
+      if (!q) return true;
+      return `${p.area} ${p.name} ${p.code} ${p.fir} ${p.mainFreq} ${p.callsign} ${p.remark}`.toLowerCase().includes(q);
+    });
+    const matchedSet = new Set(matched.map((m) => m.idx));
+
+    for (const e of tmaState.entries) {
+      if (onlyMatched && !matchedSet.has(e.idx)) continue;
+      e.poly.addTo(tmaLayer);
+      if (showLbl) e.lbl.addTo(tmaLabelLayer);
+    }
+
+    if (tmaSearchResults) {
+      if (!q) {
+        tmaSearchResults.classList.add('hidden');
+        tmaSearchResults.innerHTML = '';
+      } else if (!matched.length) {
+        tmaSearchResults.innerHTML = `<div class="empty-state" style="padding:8px;">无匹配管制扇区</div>`;
+        tmaSearchResults.classList.remove('hidden');
+      } else {
+        tmaSearchResults.innerHTML = matched
+          .slice(0, 40)
+          .map(
+            ({ idx, p }) => `<div class="airway-res-item" data-tmaidx="${idx}">
+              <span class="airway-res-code">${p.code || p.name}</span>
+              <span class="airway-res-path">${p.area} · ${p.mainFreq || '—'} · ${p.vertical || ''}</span>
+            </div>`
+          )
+          .join('');
+        tmaSearchResults.classList.remove('hidden');
+        tmaSearchResults.querySelectorAll('.airway-res-item').forEach((el) => {
+          el.addEventListener('click', () => highlightSector(Number(el.dataset.tmaidx), true));
+        });
+      }
+    }
+  }
+
+  btnTmaSectors.addEventListener('click', async () => {
+    if (!tmaState.visible) {
+      const ok = await ensureTmaLoaded();
+      if (!ok) return;
+      // Also turn on nationwide airports automatically so sectors & airport points show together
+      if (!airportsState.visible) {
+        const apOk = await ensureChinaAirportsLoaded();
+        if (apOk) {
+          airportsState.visible = true;
+          btnChinaAirports.classList.add('active');
+          renderChinaAirports();
+        }
+      }
+      tmaState.visible = true;
+      btnTmaSectors.classList.add('active');
+      airwaysPanel.classList.add('hidden');
+      airportsPanel.classList.add('hidden');
+      tmaPanel.classList.remove('hidden');
+      renderTmaSectors();
+    } else if (tmaPanel.classList.contains('hidden')) {
+      airwaysPanel.classList.add('hidden');
+      airportsPanel.classList.add('hidden');
+      tmaPanel.classList.remove('hidden');
+    } else {
+      tmaState.visible = false;
+      btnTmaSectors.classList.remove('active');
+      tmaPanel.classList.add('hidden');
+      tmaLayer.clearLayers();
+      tmaLabelLayer.clearLayers();
+    }
+  });
+
+  if (btnCloseTma) btnCloseTma.addEventListener('click', () => tmaPanel.classList.add('hidden'));
+  if (chkTmaLabels) chkTmaLabels.addEventListener('change', renderTmaSectors);
+  if (chkTmaOnlyMatched) chkTmaOnlyMatched.addEventListener('change', renderTmaSectors);
+  if (tmaSearchInput) tmaSearchInput.addEventListener('input', renderTmaSectors);
+  map.on('zoomend', () => { if (tmaState.visible) renderTmaSectors(); });
+
+  if (tmaQuickChips) {
+    tmaQuickChips.querySelectorAll('.pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        tmaQuickChips.querySelectorAll('.pill').forEach((x) => x.classList.remove('active'));
+        pill.classList.add('active');
+        const q = pill.dataset.tmaq || '';
+        if (tmaSearchInput) tmaSearchInput.value = q;
+        if (chkTmaOnlyMatched) chkTmaOnlyMatched.checked = Boolean(q);
+        renderTmaSectors();
+        if (q) {
+          const hits = tmaState.entries.filter(({ p }) => `${p.area} ${p.name} ${p.code}`.toLowerCase().includes(q.toLowerCase()));
+          if (hits.length) {
+            const grp = L.featureGroup(hits.map((h) => h.poly));
+            map.fitBounds(grp.getBounds().pad(0.25));
+          }
+        } else {
+          map.fitBounds([[17.5, 74.0], [52.5, 134.5]], { padding: [20, 20] });
+        }
+      });
+    });
+  }
+})();
+
 // Android Native Local Charts Directory Picker (SAF)
 async function initAndroidLocalChartsUi() {
   if (!isAndroidNativeApp()) return;
