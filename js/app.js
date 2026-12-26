@@ -2551,12 +2551,56 @@ airportSearchInput.addEventListener('input', () => {
     entries: [],
     activeIdx: -1,
   };
-  const PALETTE = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#e11d48', '#0891b2', '#4f46e5', '#65a30d', '#c026d3', '#ea580c', '#2563eb', '#0d9488'];
-  const areaColors = new Map();
-  const getColor = (area) => {
-    if (!areaColors.has(area)) areaColors.set(area, PALETTE[areaColors.size % PALETTE.length]);
-    return areaColors.get(area);
-  };
+  const PALETTE = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#e11d48', '#0891b2', '#4f46e5', '#65a30d', '#c026d3', '#ea580c', '#2563eb', '#0d9488', '#db2777', '#ca8a04', '#0ea5e9', '#9333ea'];
+  const getSectorColor = (idx) => PALETTE[idx % PALETTE.length];
+
+  function calcRingArea(latlngs) {
+    let area = 0;
+    for (let i = 0, j = latlngs.length - 1; i < latlngs.length; j = i++) {
+      area += (latlngs[j][1] + latlngs[i][1]) * (latlngs[j][0] - latlngs[i][0]);
+    }
+    return Math.abs(area / 2);
+  }
+
+  function pointInRing(lat, lon, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const yi = ring[i][0], xi = ring[i][1];
+      const yj = ring[j][0], xj = ring[j][1];
+      const intersect = ((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function buildMultiSectorPopup(hits) {
+    const header = hits.length > 1
+      ? `<div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #cbd5e1;">📍 此处共有 ${hits.length} 个重叠管制扇区（全部显示）</div>`
+      : '';
+    const cards = hits.map(({ p, color }) => `
+      <div style="font-size:11.5px;line-height:1.45;margin-bottom:8px;padding-left:8px;border-left:3px solid ${color};">
+        <strong style="color:${color};">${p.name || ''} ${p.code ? '(' + p.code + ')' : ''}</strong><br/>
+        管制区：${p.area || '—'}（${p.areaType || ''}）<br/>
+        垂直范围：<b>${p.vertical || '—'}</b><br/>
+        主用频率：<b>${p.mainFreq || '—'}</b>${p.stbyFreq ? ` · 备频：${p.stbyFreq}` : ''}<br/>
+        服务时间：${p.hours || '—'}${p.remark ? `<br/>备注：${p.remark}` : ''}
+      </div>
+    `).join('');
+    return `<div style="max-height:320px;overflow-y:auto;min-width:240px;">${header}${cards}</div>`;
+  }
+
+  function openOverlappingPopupAt(latlng, fallbackEntry) {
+    const visibleEntries = tmaState.visibleEntries || tmaState.entries;
+    const hits = visibleEntries.filter((e) => pointInRing(latlng.lat, latlng.lng, e.latlngs));
+    const list = hits.length ? hits : (fallbackEntry ? [fallbackEntry] : []);
+    if (!list.length) return;
+    // Sort by area ascending (inner / lower sectors first, outer / upper sectors below)
+    list.sort((a, b) => a.ringArea - b.ringArea);
+    L.popup({ maxWidth: 340 })
+      .setLatLng(latlng)
+      .setContent(buildMultiSectorPopup(list))
+      .openOn(map);
+  }
 
   async function ensureTmaLoaded() {
     if (tmaState.loaded) return true;
@@ -2568,32 +2612,26 @@ airportSearchInput.addEventListener('input', () => {
       const feats = geo.features || [];
       tmaState.entries = feats.map((feat, idx) => {
         const p = feat.properties || {};
-        const color = getColor(p.area || p.name || 'TMA');
+        const color = getSectorColor(idx);
         const latlngs = (feat.geometry?.coordinates?.[0] || []).map(([lon, lat]) => [lat, lon]);
+        const ringArea = calcRingArea(latlngs);
         const poly = L.polygon(latlngs, {
           color,
-          weight: 1.8,
+          weight: 2,
+          dashArray: idx % 2 === 1 ? '5, 3' : null,
           fillColor: color,
-          fillOpacity: 0.14,
+          fillOpacity: 0.12,
         });
-        poly.bindPopup(
-          `<div style="font-size:12px;line-height:1.5;min-width:210px;">
-            <strong style="color:#0284c7;">${p.name || ''} ${p.code ? '(' + p.code + ')' : ''}</strong><br/>
-            管制区：${p.area || '—'}（${p.areaType || ''}）<br/>
-            情报区：${p.fir || '—'}<br/>
-            垂直范围：<b>${p.vertical || '—'}</b><br/>
-            主用频率：<b>${p.mainFreq || '—'}</b><br/>
-            备用频率：${p.stbyFreq || '—'}<br/>
-            服务时间：${p.hours || '—'}<br/>
-            备注：${p.remark || '—'}
-          </div>`
-        );
-        poly.on('click', () => highlightSector(idx, false));
+        poly.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          highlightSector(idx, false);
+          openOverlappingPopupAt(ev.latlng, tmaState.entries[idx]);
+        });
         const center = poly.getBounds().getCenter();
         const lbl = L.tooltip({ permanent: true, direction: 'center', className: 'airport-map-label' })
           .setLatLng(center)
           .setContent(p.code || p.name || '');
-        return { idx, p, poly, lbl, color };
+        return { idx, p, latlngs, ringArea, poly, lbl, color };
       });
       tmaState.loaded = true;
       if (tmaTotalTag) tmaTotalTag.textContent = tmaState.entries.length;
@@ -2607,16 +2645,15 @@ airportSearchInput.addEventListener('input', () => {
 
   function highlightSector(idx, fly = true) {
     if (tmaState.activeIdx >= 0 && tmaState.entries[tmaState.activeIdx]) {
-      tmaState.entries[tmaState.activeIdx].poly.setStyle({ weight: 1.8, fillOpacity: 0.14 });
+      tmaState.entries[tmaState.activeIdx].poly.setStyle({ weight: 2, fillOpacity: 0.12 });
     }
     tmaState.activeIdx = idx;
     const cur = tmaState.entries[idx];
     if (!cur) return;
-    cur.poly.setStyle({ weight: 3.5, fillOpacity: 0.32 });
-    cur.poly.bringToFront();
+    cur.poly.setStyle({ weight: 3.5, fillOpacity: 0.28 });
     if (fly) {
       map.fitBounds(cur.poly.getBounds().pad(0.25));
-      cur.poly.openPopup();
+      openOverlappingPopupAt(cur.poly.getBounds().getCenter(), cur);
     }
   }
 
@@ -2634,8 +2671,13 @@ airportSearchInput.addEventListener('input', () => {
     });
     const matchedSet = new Set(matched.map((m) => m.idx));
 
-    for (const e of tmaState.entries) {
-      if (onlyMatched && !matchedSet.has(e.idx)) continue;
+    // Draw largest outer sectors FIRST and smaller inner overlapping sectors ON TOP so none are hidden
+    const toDraw = tmaState.entries
+      .filter((e) => !onlyMatched || matchedSet.has(e.idx))
+      .sort((a, b) => b.ringArea - a.ringArea);
+    tmaState.visibleEntries = toDraw;
+
+    for (const e of toDraw) {
       e.poly.addTo(tmaLayer);
       if (showLbl) e.lbl.addTo(tmaLabelLayer);
     }
