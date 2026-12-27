@@ -316,17 +316,20 @@ async function loadCycle(cycle) {
       if (!a.p || a.p.length < 2) continue;
       const latlngs = a.p.map((pt) => [pt[1], pt[2]]);
       const col = AW_COLORS[a.s?.[0]] || '#0284c7';
-      const line = L.polyline(latlngs, { color: col, weight: 2.2, opacity: 0.8, pane: 'airwaysPane', renderer: airwayRenderer });
-      line.on('mouseover', () => line.setStyle({ weight: 4.8, opacity: 1 }));
-      line.on('mouseout', () => line.setStyle({ weight: 2.2, opacity: 0.8 }));
-      line.on('click', (ev) => {
+      const line = L.polyline(latlngs, { color: col, weight: 2.2, opacity: 0.82, pane: 'airwaysPane', renderer: airwayRenderer, interactive: false });
+      const hitLine = L.polyline(latlngs, { color: col, weight: 16, opacity: 0.001, pane: 'airwaysPane', renderer: airwayRenderer, interactive: true });
+      const openAw = (ev) => {
         L.DomEvent.stopPropagation(ev);
         L.popup({ maxWidth: 340 })
           .setLatLng(ev.latlng)
           .setContent(`<div style="font-size:12px;line-height:1.5;"><b>航路 ${a.c}</b>（${a.p.length} 点）<br/>${a.p.map((pt) => pt[0]).join(' → ')}</div>`)
           .openOn(map);
-      });
+      };
+      hitLine.on('mouseover', () => line.setStyle({ weight: 5, opacity: 1 }));
+      hitLine.on('mouseout', () => line.setStyle({ weight: 2.2, opacity: 0.82 }));
+      hitLine.on('click', openAw);
       line.addTo(layers.airways);
+      hitLine.addTo(layers.airways);
       dataset.airways.push({ code: a.c, line, pts: a.p });
     }
   }
@@ -337,8 +340,11 @@ async function loadCycle(cycle) {
       const [id, lat, lon, cat, type, freq, name, aw] = w;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       if (cat === 'navaid') {
-        const m = L.circleMarker([lat, lon], { radius: 4.5, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer });
-        m.on('click', (ev) => {
+        const m = L.circleMarker([lat, lon], { radius: 4.8, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer, interactive: false });
+        const hm = L.circleMarker([lat, lon], { radius: 12, stroke: false, fillColor: '#10b981', fillOpacity: 0.001, pane: 'pointsPane', renderer: pointRenderer, interactive: true });
+        hm.on('mouseover', () => m.setStyle({ radius: 7.5, weight: 2 }));
+        hm.on('mouseout', () => m.setStyle({ radius: 4.8, weight: 1.2 }));
+        hm.on('click', (ev) => {
           L.DomEvent.stopPropagation(ev);
           L.popup({ maxWidth: 280 })
             .setLatLng([lat, lon])
@@ -346,10 +352,14 @@ async function loadCycle(cycle) {
             .openOn(map);
         });
         m.addTo(layers.navaids);
+        hm.addTo(layers.navaids);
         dataset.navaids.push({ id, name, type, freq, lat, lon });
       } else {
-        const m = L.circleMarker([lat, lon], { radius: 3.4, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.9, pane: 'pointsPane', renderer: pointRenderer });
-        m.on('click', (ev) => {
+        const m = L.circleMarker([lat, lon], { radius: 3.6, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer, interactive: false });
+        const hm = L.circleMarker([lat, lon], { radius: 11, stroke: false, fillColor: '#f59e0b', fillOpacity: 0.001, pane: 'pointsPane', renderer: pointRenderer, interactive: true });
+        hm.on('mouseover', () => m.setStyle({ radius: 6.2, weight: 1.8 }));
+        hm.on('mouseout', () => m.setStyle({ radius: 3.6, weight: 1.0 }));
+        hm.on('click', (ev) => {
           L.DomEvent.stopPropagation(ev);
           L.popup({ maxWidth: 280 })
             .setLatLng([lat, lon])
@@ -357,6 +367,7 @@ async function loadCycle(cycle) {
             .openOn(map);
         });
         m.addTo(layers.waypoints);
+        hm.addTo(layers.waypoints);
         dataset.waypoints.push({ id, lat, lon, aw });
       }
     }
