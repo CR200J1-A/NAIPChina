@@ -1803,8 +1803,24 @@ async function loadAirportDataset(url, label = '') {
     state.overlayCharts = data.overlayCharts || [];
     state.baseChartDirectory = data.chartDirectory || [];
     state.currentIcao = (data.icao || '').toUpperCase();
+    state.currentAirportMeta = data;
     state.chartDirectory = state.baseChartDirectory;
     await applyActiveChartCycleDirectory(false);
+
+    // Populate runway summary cards for HMT / official eAIP airports when no polygon geometry exists
+    if (data.isHmt && Array.isArray(data.runwaySummary) && data.runwaySummary.length > 0 && (!data.runways || data.runways.length === 0)) {
+      const rwyCardsEl = document.getElementById('runwayCards');
+      if (rwyCardsEl) {
+        rwyCardsEl.innerHTML = `<div class="ground-card" style="margin-top:6px;font-size:11.5px;line-height:1.5;">
+          <div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">${data.icao} ${data.airportName || ''} · 官方 eAIP 摘要</div>
+          <div><b>所属机构：</b>${data.region || '—'} · <b>FIR：</b>${data.fir || '—'}</div>
+          <div><b>标高：</b>${data.elevM ?? '—'} m (${data.elevFt || '—'})</div>
+          <div><b>进近频率：</b>${data.appCallsign || '—'} ${(data.appFreqs || []).join(' / ')}</div>
+          <div style="margin-top:4px;"><b>跑道：</b><br/>${data.runwaySummary.map((r) => `• ${r}`).join('<br/>')}</div>
+          ${data.eaipUrl ? `<div style="margin-top:6px;"><a href="${data.eaipUrl}" target="_blank" rel="noopener" style="color:#34d399;text-decoration:underline;">↗ 打开当地民航局官方 eAIP 原文</a></div>` : ''}
+        </div>`;
+      }
+    }
     closePdfPreview();
     state.selectedProcIds.clear();
     state.activeOverlayId = 'none';
@@ -1845,7 +1861,18 @@ async function initAirports() {
             .map((a) => `<option value="${a.icao}">${a.label}</option>`)
             .join('');
         }
-        await loadAirportDataset(airportsIndex[0].url, airportsIndex[0].label);
+        // Support deep linking from Section 1 (enroute.html?icao=XXXX&cycle=2613)
+        const params = new URLSearchParams(window.location.search);
+        const qCycle = params.get('cycle');
+        if (qCycle === '2606' || qCycle === '2613') {
+          setChartCycle(qCycle);
+        }
+        const qIcao = (params.get('icao') || '').trim().toUpperCase();
+        const target = qIcao
+          ? airportsIndex.find((a) => a.icao === qIcao) || airportsIndex[0]
+          : airportsIndex[0];
+        if (target && airportSelect) airportSelect.value = target.url;
+        await loadAirportDataset(target.url, target.label);
         return;
       }
     }

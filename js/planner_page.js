@@ -777,16 +777,10 @@ async function runPlanning() {
 
   const graph = buildAirwayGraph(data.airways, data.airspace, chkAvoidRestricted.checked);
   state.activeGraph = graph;
-  cachedRawRoutes = findFeasibleRoutes(graph, depAp, arrAp, 4, {
-    depSidExits,
-    arrStarEntries,
-    strictDepSid,
-    strictArrStar,
-  });
-
+  // Auto-planning disabled per requirement: rely on official CO. Routes & manual route entry
+  cachedRawRoutes = [];
   if (!cachedRawRoutes.length) {
-    showStatus(`未找到 ${depAp.icao} → ${arrAp.icao} 的连通航路`, true);
-    return;
+    renderOfficialRoutes(depAp, arrAp);
   }
 
   const aircraftId = selAircraft.value;
@@ -2656,13 +2650,13 @@ if (btnShowCustomRoutes) {
 async function boot() {
   try {
     const [apRes, awRes, wpRes, asRes, secRes, fcomRes, faRes] = await Promise.all([
-      fetch('./data/china_airports.json').then((r) => r.json()),
-      fetch('./data/china_airways.json').then((r) => r.json()),
-      fetch('./data/china_waypoints.json').then((r) => r.json()),
-      fetch('./data/china_airspace.json').then((r) => r.json()),
-      fetch('./data/china_sectors.json').then((r) => r.json()),
+      fetch('./data/china_airports_2613.json').then((r) => r.ok ? r.json() : fetch('./data/china_airports.json').then((x) => x.json())),
+      fetch('./data/china_airways_2613.json').then((r) => r.ok ? r.json() : fetch('./data/china_airways.json').then((x) => x.json())),
+      fetch('./data/china_waypoints_2613.json').then((r) => r.ok ? r.json() : fetch('./data/china_waypoints.json').then((x) => x.json())),
+      fetch('./data/china_airspace_2613.json').then((r) => r.ok ? r.json() : fetch('./data/china_airspace.json').then((x) => x.json())),
+      fetch('./data/china_sectors_2613.json').then((r) => r.ok ? r.json() : fetch('./data/china_sectors.json').then((x) => x.json())),
       fetch('./data/c919_fcom_perf.json').then((r) => r.json()),
-      fetch('./data/china_flight_airlines.json').then((r) => r.ok ? r.json() : null).catch(() => null),
+      fetch('./data/china_flight_airlines_2613.json').then((r) => r.ok ? r.json() : fetch('./data/china_flight_airlines.json').then((x) => x.ok ? x.json() : null)).catch(() => null),
     ]);
     data.airports = apRes.airports || [];
     data.airways = awRes;

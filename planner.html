@@ -653,6 +653,11 @@
   <div class="app-shell">
     <!-- Left Dispatch Input Sidebar -->
     <aside class="sidebar">
+      <div class="module-nav-bar" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:6px 10px;background:#0f172a;border-bottom:1px solid #1e293b;">
+        <a href="./enroute.html" style="text-align:center;padding:5px 4px;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:600;color:#94a3b8;background:#1e293b;">① 高空航图</a>
+        <a href="./index.html" style="text-align:center;padding:5px 4px;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:600;color:#94a3b8;background:#1e293b;">② 机场图</a>
+        <a href="./planner.html" style="text-align:center;padding:5px 4px;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;color:#fff;background:#0284c7;">③ 航路规划</a>
+      </div>
       <header class="sidebar-header">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
@@ -662,13 +667,9 @@
             </svg>
           </div>
           <div>
-            <h1>智能飞行计划</h1>
-            <p class="subtitle">C919 FCOM 实测性能 · 中国有向航路网</p>
+            <h1>航路规划 (C919 FCOM)</h1>
+            <p class="subtitle">局方班机航路 / 手打航路 · 高空风与油耗计算</p>
           </div>
-        </div>
-        <div class="header-actions">
-          <a href="./waypoints.html" class="btn btn-ghost btn-xs" style="text-decoration:none;">高空图</a>
-          <a href="./index.html" class="btn btn-secondary btn-xs" style="text-decoration:none;">机场图</a>
         </div>
       </header>
 
@@ -828,20 +829,20 @@
         </details>
       </form>
 
-      <!-- Unified 3-Mode Route Planning Switcher -->
+      <!-- Route Mode Switcher (Official CO. Route + Manual Route ONLY, NO auto-planning) -->
       <div id="routeSourceSwitchBar" style="padding:8px 12px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.68);">
-        <div style="font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">选择航路规划方式（选中任意航路即可查看各点航向/距离/油量/用时）</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
-          <button type="button" id="btnModeOfficial" class="btn btn-primary btn-xs" style="background:#059669;border-color:#10b981;padding:6px 4px;white-space:nowrap;">📋 局方班机</button>
-          <button type="button" id="btnModeAuto" class="btn btn-secondary btn-xs" style="padding:6px 4px;white-space:nowrap;">🧭 自动规划</button>
-          <button type="button" id="btnModeCustom" class="btn btn-secondary btn-xs" style="padding:6px 4px;white-space:nowrap;">✎ 图上自选</button>
+        <div style="font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">航路来源（仅限局方班机航路与手打航路，已禁用自动规划）</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" id="btnModeOfficial" class="btn btn-primary btn-xs" style="background:#059669;border-color:#10b981;padding:6px 4px;white-space:nowrap;">📋 局方班机航路</button>
+          <button type="button" id="btnModeCustom" class="btn btn-secondary btn-xs" style="padding:6px 4px;white-space:nowrap;">✎ 手打 / 图上自选</button>
+          <button type="button" id="btnModeAuto" class="hidden" aria-hidden="true"></button>
         </div>
       </div>
 
-      <!-- Panel 1: Official CAAC NAIP 2026-06 Published Airline Routes -->
-      <div id="officialRoutesWrap" class="hidden" style="padding:7px 12px;border-bottom:1px solid var(--border);background:rgba(16,185,129,0.08);">
+      <!-- Panel 1: Official CAAC NAIP 2613 Published Airline Routes -->
+      <div id="officialRoutesWrap" style="padding:7px 12px;border-bottom:1px solid var(--border);background:rgba(16,185,129,0.08);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span style="font-size:11.5px;font-weight:700;color:#34d399;">📋 局方班机航路 (NAIP 2026-06)</span>
+          <span style="font-size:11.5px;font-weight:700;color:#34d399;">📋 局方班机航路 (NAIP 2613 期)</span>
           <span id="officialRouteBadge" class="count-badge">0 条</span>
         </div>
         <div id="officialRoutesList" style="display:flex;flex-direction:column;gap:4px;"></div>
@@ -849,15 +850,12 @@
 
       <!-- Panel 3: Map Interactive Picking Guide -->
       <div id="customPickGuide" class="hidden" style="padding:7px 12px;border-bottom:1px solid var(--border);background:rgba(14,165,233,0.1);font-size:11px;line-height:1.45;color:#bae6fd;">
-        <strong>✎ 图上选点模式已开启：</strong>直接在右侧地图依次点击<strong>高空航路点</strong>或<strong>航段</strong>即可串联航路并实时生成各点航向/距离/油耗；也可在上方输入框直接粘贴 ATC 航路串。
+        <strong>✎ 手打 / 图上选点模式：</strong>直接在上方 ATC 航路输入框手打航路并计算，或在右侧地图依次点击<strong>高空航路点</strong>串联航路，实时按 C919 FCOM + 高空风计算时间与油耗。
       </div>
 
-      <!-- Panel 2: Feasible Auto-Computed Routes Comparison -->
-      <div id="autoRoutesSection">
-        <div class="section-title" style="padding:8px 14px 2px;">
-          <span>🧭 自动规划航路对比（按风场 / 距离 / 限制区）</span>
-          <span id="routeCountBadge" class="count-badge">0 条</span>
-        </div>
+      <!-- Hidden auto-computed routes section (auto-planning disabled per user requirement) -->
+      <div id="autoRoutesSection" class="hidden" aria-hidden="true">
+        <span id="routeCountBadge" class="count-badge">0 条</span>
         <div id="routeCards" class="route-cards"></div>
       </div>
 

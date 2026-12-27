@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全国高空航图 · NavDataPhaser</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", system-ui, sans-serif; background: #0b1120; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .top-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      height: 48px; padding: 0 16px; background: #0f172a; border-bottom: 1px solid #1e293b; flex-shrink: 0; z-index: 2000;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #38bdf8; }
+    .nav-modules { display: flex; gap: 6px; }
+    .mod-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 7px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; color: #94a3b8;
+      border: 1px solid transparent; transition: all 0.15s;
+    }
+    .mod-tab:hover { color: #f1f5f9; background: #1e293b; }
+    .mod-tab.active { color: #fff; background: #0284c7; border-color: #38bdf8; }
+    .cycle-switch { display: flex; align-items: center; gap: 5px; background: #1e293b; padding: 3px; border-radius: 7px; border: 1px solid #334155; }
+    .cyc-btn { padding: 4px 10px; border: none; border-radius: 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; background: transparent; color: #94a3b8; }
+    .cyc-btn.active { background: #10b981; color: #022c22; }
+    .main-wrap { flex: 1; display: flex; min-height: 0; position: relative; }
+    .enr-sidebar {
+      width: 320px; background: #111827; border-right: 1px solid #1f2937; display: flex; flex-direction: column; overflow-y: auto; z-index: 1000;
+    }
+    .panel-sec { padding: 10px 12px; border-bottom: 1px solid #1f2937; }
+    .panel-title { font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
+    .layer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .layer-chip {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px;
+      background: #1e293b; border: 1px solid #334155; font-size: 11.5px; color: #cbd5e1; cursor: pointer; user-select: none;
+    }
+    .layer-chip input { accent-color: #38bdf8; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .enr-search {
+      width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #334155;
+      background: #1e293b; color: #f8fafc; font-size: 12px; outline: none;
+    }
+    .enr-search:focus { border-color: #38bdf8; }
+    .search-res { margin-top: 6px; max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .sr-item { padding: 6px 8px; border-radius: 5px; background: #1e293b; border: 1px solid #273449; font-size: 11.5px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+    .sr-item:hover { border-color: #38bdf8; background: #172554; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .q-btn { padding: 3px 7px; border-radius: 4px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-size: 11px; cursor: pointer; }
+    .q-btn:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .status-box { padding: 8px 12px; font-size: 11px; color: #94a3b8; line-height: 1.5; background: #0b1120; border-top: 1px solid #1f2937; margin-top: auto; }
+    #map { flex: 1; height: 100%; background: #f8fafc; }
+    .enr-label { background: rgba(15,23,42,0.82); color: #f8fafc; border: 1px solid #38bdf8; border-radius: 3px; padding: 1px 4px; font-size: 10px; font-weight: 600; white-space: nowrap; box-shadow: none; }
+    .sector-lbl { background: transparent; border: none; box-shadow: none; color: #0f172a; font-size: 10.5px; font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 5px #fff; pointer-events: none; }
+    .pop-card { font-size: 11.5px; line-height: 1.45; margin-bottom: 7px; padding-left: 8px; border-left: 3px solid #0284c7; }
+    .jump-ap-btn { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 5px; background: #0284c7; color: #fff !important; text-decoration: none; font-size: 11.5px; font-weight: 600; }
+    .jump-ap-btn:hover { background: #0369a1; }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="nav-brand">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+      </svg>
+      <span>NavDataPhaser EFB</span>
+    </div>
+    <nav class="nav-modules">
+      <a class="mod-tab active" href="./enroute.html">① 全国高空航图</a>
+      <a class="mod-tab" href="./index.html" id="navAirportLink">② 机场图</a>
+      <a class="mod-tab" href="./planner.html" id="navPlannerLink">③ 航路规划</a>
+    </nav>
+    <div class="cycle-switch" title="切换 AIRAC 数据周期">
+      <button type="button" class="cyc-btn" data-cycle="2606">2606 期</button>
+      <button type="button" class="cyc-btn active" data-cycle="2613">2613 期</button>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <aside class="enr-sidebar">
+      <div class="panel-sec">
+        <div class="panel-title">
+          <span>图层显示开关</span>
+          <span id="cycleBadge" style="color:#10b981;font-size:11px;">AIRAC 2613</span>
+        </div>
+        <div class="layer-grid">
+          <label class="layer-chip"><input type="checkbox" id="chkAirways" checked /><span class="swatch" style="background:#0284c7;"></span>高空航路</label>
+          <label class="layer-chip"><input type="checkbox" id="chkAirports" checked /><span class="swatch" style="background:#e11d48;border-radius:50%;"></span>机场 (含港澳台)</label>
+          <label class="layer-chip"><input type="checkbox" id="chkAccSectors" checked /><span class="swatch" style="background:#6366f1;"></span>高空管制扇区</label>
+          <label class="layer-chip"><input type="checkbox" id="chkAppSectors" checked /><span class="swatch" style="background:#10b981;"></span>进近管制扇区</label>
+          <label class="layer-chip"><input type="checkbox" id="chkNavaids" checked /><span class="swatch" style="background:#059669;border-radius:50%;"></span>导航台</label>
+          <label class="layer-chip"><input type="checkbox" id="chkWaypoints" /><span class="swatch" style="background:#d97706;"></span>航路点</label>
+          <label class="layer-chip"><input type="checkbox" id="chkAirspace" checked /><span class="swatch" style="background:#ef4444;"></span>禁限危区</label>
+          <label class="layer-chip"><input type="checkbox" id="chkLabels" checked /><span class="swatch" style="background:#64748b;"></span>文字标注</label>
+        </div>
+      </div>
+
+      <div class="panel-sec">
+        <div class="panel-title"><span>底图背景</span></div>
+        <select id="basemapSelect" class="enr-search">
+          <option value="whiteGrid" selected>纯白背景 (带网格)</option>
+          <option value="cartoLight">浅色地理底图</option>
+          <option value="cartoDark">暗色航图底图</option>
+          <option value="osm">OpenStreetMap</option>
+          <option value="bingSat">卫星影像 (Bing 国内直连)</option>
+        </select>
+      </div>
+
+      <div class="panel-sec">
+        <div class="panel-title"><span>快速搜索（机场 / 航路 / 扇区 / 导航台）</span></div>
+        <input id="searchBox" type="text" class="enr-search" placeholder="如 ZSHC, 杭州, VHHH, A593, SHX..." />
+        <div class="quick-row">
+          <button class="q-btn" data-fly="30.23,120.43,8">杭州区域</button>
+          <button class="q-btn" data-fly="31.14,121.80,8">上海</button>
+          <button class="q-btn" data-fly="40.07,116.59,8">北京</button>
+          <button class="q-btn" data-fly="22.31,113.91,8">珠三角/港澳</button>
+          <button class="q-btn" data-fly="23.8,120.9,8">台湾</button>
+          <button class="q-btn" data-fly="30.58,103.95,7">成都</button>
+          <button class="q-btn" data-fly="34.5,108.5,5">全国</button>
+        </div>
+        <div id="searchResults" class="search-res"></div>
+      </div>
+
+      <div class="panel-sec">
+        <div class="panel-title"><span>操作说明</span></div>
+        <div style="font-size:11.5px;color:#cbd5e1;line-height:1.55;">
+          • <b>重叠扇区检测</b>：点击地图任意位置，自动列出该处全部重叠的<b>高空管制扇区 + 进近管制扇区</b>（垂直范围、频率、呼号、服务时间）。<br/>
+          • <b>一键进入机场图</b>：点击任意机场点位，点击弹窗中的「进入机场图」即可直接跳到第 ② 板块查看该机场航图、跑道、停机位和终端区航路点。<br/>
+          • <b>禁限危区</b>：红色=禁区(P)，橙色=限制区(R)，紫色=危险区(D)。
+        </div>
+      </div>
+
+      <div id="statusBox" class="status-box">正在加载数据...</div>
+    </aside>
+
+    <div id="map"></div>
+  </div>
+
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="./js/enroute_page.js"></script>
+</body>
+</html>
