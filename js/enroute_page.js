@@ -278,18 +278,32 @@ async function loadCycle(cycle) {
   }
 
   // 3. Prohibited / Restricted / Danger Airspace
+  const airspaceRenderer = L.canvas({ pane: 'airspacePane', padding: 0.4, tolerance: 8 });
   if (spRes?.zones) {
     const colorMap = { P: '#dc2626', R: '#ea580c', D: '#9333ea' };
     for (const z of spRes.zones) {
       const col = colorMap[z.kind] || '#dc2626';
       let shp = null;
       if (z.shape === 'polygon' && z.points?.length >= 3) {
-        shp = L.polygon(z.points, { color: col, weight: 1.8, fillColor: col, fillOpacity: 0.22, renderer });
+        shp = L.polygon(z.points, { color: col, weight: 2, fillColor: col, fillOpacity: 0.24, pane: 'airspacePane', renderer: airspaceRenderer });
       } else if (z.shape === 'circle' && z.center && z.radiusKm) {
-        shp = L.circle(z.center, { radius: z.radiusKm * 1000, color: col, weight: 1.8, fillColor: col, fillOpacity: 0.22, renderer });
+        shp = L.circle(z.center, { radius: z.radiusKm * 1000, color: col, weight: 2, fillColor: col, fillOpacity: 0.24, pane: 'airspacePane', renderer: airspaceRenderer });
       }
       if (shp) {
-        shp.bindPopup(`<div style="font-size:12px;line-height:1.5;"><b style="color:${col};">${z.id} (${z.label})</b><br/>高度：${z.lower || 'GND'} ~ ${z.upper || 'UNL'}<br/>${z.remarks || ''}</div>`);
+        shp.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          L.popup({ maxWidth: 340 })
+            .setLatLng(ev.latlng)
+            .setContent(
+              `<div style="font-size:12px;line-height:1.55;min-width:220px;">
+                <b style="color:${col};font-size:13px;">${z.id}（${z.label}）</b><br/>
+                <b>高度范围：</b>${z.lower || 'GND'} ~ ${z.upper || 'UNL'}<br/>
+                <b>类型：</b>${z.kind === 'P' ? '禁区 (Prohibited)' : (z.kind === 'R' ? '限制区 (Restricted)' : '危险区 (Danger)')}<br/>
+                <b>说明与备注：</b>${z.remarks || '—'}
+              </div>`
+            )
+            .openOn(map);
+        });
         shp.addTo(layers.airspace);
         dataset.zones.push(z);
       }
