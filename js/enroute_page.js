@@ -66,7 +66,7 @@ const basemaps = {
 
 const map = L.map('map', { center: [33.5, 111.5], zoom: 5, preferCanvas: true, layers: [basemaps.whiteGrid] });
 let activeBasemap = basemaps.whiteGrid;
-const renderer = L.canvas({ padding: 0.4 });
+const renderer = L.canvas({ padding: 0.4, tolerance: 12 });
 
 const layers = {
   accSectors: L.layerGroup().addTo(map),
@@ -291,7 +291,9 @@ async function loadCycle(cycle) {
       if (!a.p || a.p.length < 2) continue;
       const latlngs = a.p.map((pt) => [pt[1], pt[2]]);
       const col = AW_COLORS[a.s?.[0]] || '#0284c7';
-      const line = L.polyline(latlngs, { color: col, weight: 1.4, opacity: 0.72, renderer });
+      const line = L.polyline(latlngs, { color: col, weight: 2.2, opacity: 0.78, renderer });
+      line.on('mouseover', () => line.setStyle({ weight: 4.5, opacity: 1 }));
+      line.on('mouseout', () => line.setStyle({ weight: 2.2, opacity: 0.78 }));
       line.bindPopup(`<div style="font-size:12px;"><b>航路 ${a.c}</b>（${a.p.length} 点）<br/>${a.p.map((pt) => pt[0]).join(' → ')}</div>`);
       line.addTo(layers.airways);
       dataset.airways.push({ code: a.c, line, pts: a.p });
@@ -304,12 +306,12 @@ async function loadCycle(cycle) {
       const [id, lat, lon, cat, type, freq, name, aw] = w;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       if (cat === 'navaid') {
-        const m = L.circleMarker([lat, lon], { radius: 3.2, color: '#065f46', weight: 1, fillColor: '#10b981', fillOpacity: 0.9, renderer });
+        const m = L.circleMarker([lat, lon], { radius: 4.5, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, renderer });
         m.bindPopup(`<div style="font-size:12px;"><b>${id} ${name || ''}</b><br/>${type || 'NAV'} · ${freq || ''}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`);
         m.addTo(layers.navaids);
         dataset.navaids.push({ id, name, type, freq, lat, lon });
       } else {
-        const m = L.circleMarker([lat, lon], { radius: 2.2, color: '#b45309', weight: 0.8, fillColor: '#f59e0b', fillOpacity: 0.85, renderer });
+        const m = L.circleMarker([lat, lon], { radius: 3.4, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.9, renderer });
         m.bindPopup(`<div style="font-size:12px;"><b>${id}</b><br/>航路：${aw || '—'}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`);
         m.addTo(layers.waypoints);
         dataset.waypoints.push({ id, lat, lon, aw });
@@ -323,8 +325,8 @@ async function loadCycle(cycle) {
     if (!Number.isFinite(ap.lat) || !Number.isFinite(ap.lon)) continue;
     const isHmt = Boolean(ap.isHmt || /^(VH|VM|RC)/.test(ap.icao));
     const m = L.circleMarker([ap.lat, ap.lon], {
-      radius: isHmt ? 5.5 : 4.5,
-      color: '#0f172a', weight: 1.2,
+      radius: isHmt ? 6.5 : 5.5,
+      color: '#0f172a', weight: 1.4,
       fillColor: isHmt ? '#f59e0b' : '#e11d48',
       fillOpacity: 0.95,
     });
