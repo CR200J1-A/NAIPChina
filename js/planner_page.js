@@ -779,17 +779,16 @@ async function runPlanning() {
   state.activeGraph = graph;
   // Auto-planning disabled per requirement: rely on official CO. Routes & manual route entry
   cachedRawRoutes = [];
-  if (!cachedRawRoutes.length) {
-    renderOfficialRoutes(depAp, arrAp);
-  }
 
+  const officialKey = `${depAp.icao}-${arrAp.icao}`;
+  const officialItems = data.officialAirlines?.byPair?.[officialKey] || [];
   const aircraftId = selAircraft.value;
   const zfwKg = Number(inpZfw.value) || 58000;
   const alts = recommendAllAlternates({
     allAirports: data.airports,
     depAp,
     arrAp,
-    legs: cachedRawRoutes[0],
+    legs: [],
     aircraftId,
     c919Fcom: data.c919Fcom,
     lwKg: zfwKg + 2500,
@@ -803,22 +802,30 @@ async function runPlanning() {
   state.selectedEnrAlt = alts.enrouteAlts[0] || null;
   state.selectedDestAlt = alts.destAlts[0] || null;
 
-  recomputePlansWithSelectedAlt(false);
-  const officialKey = `${depAp.icao}-${arrAp.icao}`;
-  const officialItems = data.officialAirlines?.byPair?.[officialKey] || [];
+  // Ensure routeSourceMode is never stuck on disabled 'auto' mode
+  if (state.routeSourceMode === 'auto') {
+    state.routeSourceMode = 'official';
+  }
+  syncRouteSourceButtons();
+
   if (state.routeSourceMode === 'official' && officialItems.length > 0) {
     const idx = Math.min(state.selectedOfficialIdx || 0, officialItems.length - 1);
     const chosen = officialItems[idx];
     inpRouteString.value = `${depAp.icao} ${chosen.r} ${arrAp.icao}`;
     applyRouteStringInput();
     syncRouteSourceButtons();
-    showStatus(`${depAp.icao} → ${arrAp.icao}：已加载局方班机航路 ${chosen.n}（${chosen.d || '-'} km），下方已显示各点航向与距离`);
-  } else {
+    showStatus(`${depAp.icao} → ${arrAp.icao}：已加载局方班机航路 ${chosen.n}（${chosen.d || '-'} km），已按 C919 FCOM + 高空风计算时间与油耗`);
+  } else if (state.routeSourceMode === 'custom' && inpRouteString.value.trim()) {
+    applyRouteStringInput();
     syncRouteSourceButtons();
-    const rwyInfo = `${depRwy !== 'AUTO' ? 'RWY ' + depRwy : '自动跑道'} → ${arrRwy !== 'AUTO' ? 'RWY ' + arrRwy : '自动跑道'}`;
-    showStatus(
-      `${depAp.icao} → ${arrAp.icao} (${rwyInfo})：已按风场/距离/限制区计算 ${state.plans.length} 条可行航路（${AIRCRAFT_PROFILES[aircraftId].name}）`
-    );
+  } else {
+    recomputePlansWithSelectedAlt(false);
+    syncRouteSourceButtons();
+    if (officialItems.length === 0) {
+      showStatus(`${depAp.icao} → ${arrAp.icao} 暂无局方班机航路，请在「手打 / 图上自选」输入航路后计算时间与油耗`);
+    } else {
+      showStatus(`${depAp.icao} → ${arrAp.icao}：已加载 ${officialItems.length} 条局方班机航路，点击「选用算油」即可计算 C919 时间与油耗`);
+    }
   }
 }
 
