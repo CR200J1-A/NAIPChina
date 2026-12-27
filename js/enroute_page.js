@@ -3,7 +3,7 @@ const CYCLE_FILES = {
     airways: './data/china_airways.json',
     accSectors: './data/china_sectors.json',
     appSectors: './data/china_tma_app_sectors_2606.geojson',
-    airports: './data/china_airports_2613.json', // includes mainland + HMT so HMT is always accessible
+    airports: './data/china_airports_2613.json',
     waypoints: './data/china_waypoints.json',
     airspace: './data/china_airspace.json',
   },
@@ -29,7 +29,6 @@ let currentCycle = (() => {
   }
 })();
 
-// Map setup
 const WhiteGridLayer = L.GridLayer.extend({
   createTile() {
     const t = document.createElement('canvas');
@@ -67,17 +66,25 @@ const basemaps = {
 const map = L.map('map', { center: [33.5, 111.5], zoom: 5, preferCanvas: true, layers: [basemaps.whiteGrid] });
 let activeBasemap = basemaps.whiteGrid;
 
-// Dedicated panes so airways / navaids / waypoints / airports sit ABOVE sector polygons and receive clicks first!
-map.createPane('sectorsPane').style.zIndex = 350;
-map.createPane('airspacePane').style.zIndex = 410;
-map.createPane('airwaysPane').style.zIndex = 460;
-map.createPane('pointsPane').style.zIndex = 510;
-map.createPane('airportsPane').style.zIndex = 560;
+// Visual-only layered panes with pointer-events: none so NO canvas intercepts clicks;
+// all click & hover hit-testing runs deterministically in priority order on the map!
+const makeVisualPane = (name, z) => {
+  const p = map.createPane(name);
+  p.style.zIndex = z;
+  p.style.pointerEvents = 'none';
+  return p;
+};
+makeVisualPane('sectorsPane', 350);
+makeVisualPane('airspacePane', 410);
+makeVisualPane('airwaysPane', 460);
+makeVisualPane('pointsPane', 510);
+makeVisualPane('airportsPane', 560);
 
 const sectorRenderer = L.canvas({ pane: 'sectorsPane', padding: 0.4 });
-const airwayRenderer = L.canvas({ pane: 'airwaysPane', padding: 0.4, tolerance: 14 });
-const pointRenderer = L.canvas({ pane: 'pointsPane', padding: 0.4, tolerance: 14 });
-const renderer = sectorRenderer;
+const airspaceRenderer = L.canvas({ pane: 'airspacePane', padding: 0.4 });
+const airwayRenderer = L.canvas({ pane: 'airwaysPane', padding: 0.4 });
+const pointRenderer = L.canvas({ pane: 'pointsPane', padding: 0.4 });
+const airportRenderer = L.canvas({ pane: 'airportsPane', padding: 0.4 });
 
 const layers = {
   accSectors: L.layerGroup().addTo(map),
@@ -104,6 +111,8 @@ const ACC_COLORS = ['#6366f1', '#4f46e5', '#7c3aed', '#8b5cf6', '#2563eb', '#028
 const APP_COLORS = ['#059669', '#0d9488', '#10b981', '#0891b2', '#d97706', '#db2777'];
 const AW_COLORS = { A: '#0284c7', B: '#2563eb', G: '#059669', H: '#7c3aed', J: '#9333ea', R: '#ea580c', V: '#0d9488', W: '#0369a1', X: '#64748b' };
 
+let hoveredAirway = null;
+
 function calcArea(latlngs) {
   let a = 0;
   for (let i = 0, j = latlngs.length - 1; i < latlngs.length; j = i++) {
@@ -121,6 +130,117 @@ function pointInRing(lat, lon, ring) {
     if (hit) inside = !inside;
   }
   return inside;
+}
+
+function distToSegmentPx(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lenSq = dx * dx + dy * dy;
+  let t = 0;
+  if (lenSq > 0) {
+    t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+  }
+  const projX = a.x + t * dx;
+  const projY = a.y + t * dy;
+  return Math.hypot(p.x - projX, p.y - projY);
+}
+
+function findClosestAirport(clickPt) {
+  if (!document.getElementById('chkAirports').checked) return null;
+  let best = null, bestD = 14;
+  for (const ap of dataset.airports) {
+    const pt = map.latLngToContainerPoint([ap.lat, ap.lon]);
+    const d = Math.hypot(clickPt.x - pt.x, clickPt.y - pt.y);
+    if (d < bestD) { bestD = d; best = ap; }
+  }
+  return best;
+}
+
+function findClosestNavaid(clickPt) {
+  if (!document.getElementById('chkNavaids').checked) return null;
+  let best = null, bestD = 12;
+  for (const n of dataset.navaids) {
+    const pt = map.latLngToContainerPoint([n.lat, n.lon]);
+    const d = Math.hypot(clickPt.x - pt.x, clickPt.y - pt.y);
+    if (d < bestD) { bestD = d; best = n; }
+  }
+  return best;
+}
+
+function findClosestWaypoint(clickPt) {
+  if (!document.getElementById('chkWaypoints').checked) return null;
+  let best = null, bestD = 11;
+  for (const w of dataset.waypoints) {
+    const pt = map.latLngToContainerPoint([w.lat, w.lon]);
+    const d = Math.hypot(clickPt.x - pt.x, clickPt.y - pt.y);
+    if (d < bestD) { bestD = d; best = w; }
+  }
+  return best;
+}
+
+function findClosestAirway(clickPt) {
+  if (!document.getElementById('chkAirways').checked) return null;
+  let best = null, bestD = 10;
+  for (const aw of dataset.airways) {
+    for (let i = 0; i < aw.pts.length - 1; i++) {
+      const a = map.latLngToContainerPoint([aw.pts[i][1], aw.pts[i][2]]);
+      const b = map.latLngToContainerPoint([aw.pts[i + 1][1], aw.pts[i + 1][2]]);
+      const d = distToSegmentPx(clickPt, a, b);
+      if (d < bestD) { bestD = d; best = aw; }
+    }
+  }
+  return best;
+}
+
+function findAirspaceHit(latlng) {
+  if (!document.getElementById('chkAirspace').checked) return null;
+  for (const z of dataset.zones) {
+    if (z.shape === 'polygon' && z.points?.length >= 3) {
+      if (pointInRing(latlng.lat, latlng.lng, z.points)) return z;
+    } else if (z.shape === 'circle' && z.center && z.radiusKm) {
+      if (map.distance(latlng, z.center) <= z.radiusKm * 1000) return z;
+    }
+  }
+  return null;
+}
+
+function openAirportPopup(ap) {
+  const isHmt = Boolean(ap.isHmt || /^(VH|VM|RC)/.test(ap.icao));
+  L.popup({ maxWidth: 270 })
+    .setLatLng([ap.lat, ap.lon])
+    .setContent(`
+      <div style="font-size:12px;line-height:1.5;min-width:190px;">
+        <b style="color:${isHmt ? '#b45309' : '#e11d48'};">${ap.icao} ${ap.name || ''}</b> ${ap.iata ? '(' + ap.iata + ')' : ''}<br/>
+        标高：${ap.elevM ?? '—'} m · 跑道：${ap.maxRunwayM ?? '—'} m<br/>
+        进近：${ap.appCallsign || '—'} ${Array.isArray(ap.appFreqs) ? ap.appFreqs.join('/') : ''}<br/>
+        <a class="jump-ap-btn" href="./index.html?icao=${encodeURIComponent(ap.icao)}&cycle=${currentCycle}">✈ 进入②机场图 (${currentCycle}期)</a>
+      </div>
+    `)
+    .openOn(map);
+}
+
+function openAirwayPopup(aw, latlng) {
+  L.popup({ maxWidth: 340 })
+    .setLatLng(latlng)
+    .setContent(`<div style="font-size:12px;line-height:1.5;"><b>航路 ${aw.code}</b>（${aw.pts.length} 点）<br/>${aw.pts.map((pt) => pt[0]).join(' → ')}</div>`)
+    .openOn(map);
+}
+
+function openAirspacePopup(z, latlng) {
+  const colorMap = { P: '#dc2626', R: '#ea580c', D: '#9333ea' };
+  const col = colorMap[z.kind] || '#dc2626';
+  L.popup({ maxWidth: 340 })
+    .setLatLng(latlng)
+    .setContent(
+      `<div style="font-size:12px;line-height:1.55;min-width:220px;">
+        <b style="color:${col};font-size:13px;">${z.id}（${z.label}）</b><br/>
+        <b>高度范围：</b>${z.lower || 'GND'} ~ ${z.upper || 'UNL'}<br/>
+        <b>类型：</b>${z.kind === 'P' ? '禁区 (Prohibited)' : (z.kind === 'R' ? '限制区 (Restricted)' : '危险区 (Danger)')}<br/>
+        <b>说明与备注：</b>${z.remarks || '—'}
+      </div>`
+    )
+    .openOn(map);
 }
 
 function openCombinedOverlapPopup(latlng) {
@@ -156,8 +276,56 @@ function openCombinedOverlapPopup(latlng) {
     .openOn(map);
 }
 
+// Single deterministic click dispatcher: Airport > Navaid > Waypoint > Airway > Airspace > Overlapping Sectors
 map.on('click', (ev) => {
+  const pt = ev.containerPoint;
+
+  const ap = findClosestAirport(pt);
+  if (ap) { openAirportPopup(ap); return; }
+
+  const nav = findClosestNavaid(pt);
+  if (nav) {
+    L.popup({ maxWidth: 280 })
+      .setLatLng([nav.lat, nav.lon])
+      .setContent(`<div style="font-size:12px;line-height:1.5;"><b>${nav.id} ${nav.name || ''}</b><br/>${nav.type || 'NAV'} · ${nav.freq || ''}<br/>${nav.lat.toFixed(5)}, ${nav.lon.toFixed(5)}</div>`)
+      .openOn(map);
+    return;
+  }
+
+  const wp = findClosestWaypoint(pt);
+  if (wp) {
+    L.popup({ maxWidth: 280 })
+      .setLatLng([wp.lat, wp.lon])
+      .setContent(`<div style="font-size:12px;line-height:1.5;"><b>${wp.id}</b><br/>航路：${wp.aw || '—'}<br/>${wp.lat.toFixed(5)}, ${wp.lon.toFixed(5)}</div>`)
+      .openOn(map);
+    return;
+  }
+
+  const aw = findClosestAirway(pt);
+  if (aw) { openAirwayPopup(aw, ev.latlng); return; }
+
+  const z = findAirspaceHit(ev.latlng);
+  if (z) { openAirspacePopup(z, ev.latlng); return; }
+
   openCombinedOverlapPopup(ev.latlng);
+});
+
+// Live hover highlight for airways + pointer cursor
+map.on('mousemove', (ev) => {
+  const pt = ev.containerPoint;
+  const hitPoint = findClosestAirport(pt) || findClosestNavaid(pt) || findClosestWaypoint(pt);
+  const hitAw = hitPoint ? null : findClosestAirway(pt);
+
+  if (hoveredAirway && hoveredAirway !== hitAw) {
+    hoveredAirway.line.setStyle({ weight: 2.2, opacity: 0.82 });
+    hoveredAirway = null;
+  }
+  if (hitAw && hitAw !== hoveredAirway) {
+    hoveredAirway = hitAw;
+    hitAw.line.setStyle({ weight: 5, opacity: 1 });
+  }
+  const hasHit = Boolean(hitPoint || hitAw || findAirspaceHit(ev.latlng));
+  map.getContainer().style.cursor = hasHit ? 'pointer' : '';
 });
 
 function renderLabels() {
@@ -216,8 +384,9 @@ async function loadCycle(cycle) {
   dataset.navaids = [];
   dataset.waypoints = [];
   dataset.zones = [];
+  hoveredAirway = null;
 
-  // 1. ACC Sectors (drawn largest first)
+  // 1. ACC Sectors (visual only, interactive: false)
   if (accRes?.sectors) {
     const tmp = accRes.sectors
       .filter((s) => Array.isArray(s.points) && s.points.length >= 3)
@@ -225,8 +394,7 @@ async function loadCycle(cycle) {
         const latlngs = s.points.map(([la, lo]) => [la, lo]);
         const area = calcArea(latlngs);
         const color = ACC_COLORS[idx % ACC_COLORS.length];
-        const poly = L.polygon(latlngs, { color, weight: 1.4, fillColor: color, fillOpacity: 0.06, renderer });
-        poly.on('click', (ev) => { L.DomEvent.stopPropagation(ev); openCombinedOverlapPopup(ev.latlng); });
+        const poly = L.polygon(latlngs, { color, weight: 1.4, fillColor: color, fillOpacity: 0.06, pane: 'sectorsPane', renderer: sectorRenderer, interactive: false });
         return {
           kindLabel: '高空 ACC', kindOrder: 2, color, area, latlngs,
           center: poly.getBounds().getCenter(),
@@ -246,7 +414,7 @@ async function loadCycle(cycle) {
     dataset.accEntries = tmp;
   }
 
-  // 2. APP/TMA Sectors (drawn largest first, dashed border to distinguish from ACC)
+  // 2. APP/TMA Sectors (visual only, interactive: false)
   if (appRes?.features) {
     const tmp = appRes.features
       .map((f, idx) => {
@@ -255,8 +423,7 @@ async function loadCycle(cycle) {
         if (latlngs.length < 3) return null;
         const area = calcArea(latlngs);
         const color = APP_COLORS[idx % APP_COLORS.length];
-        const poly = L.polygon(latlngs, { color, weight: 1.8, dashArray: '4,3', fillColor: color, fillOpacity: 0.11, renderer });
-        poly.on('click', (ev) => { L.DomEvent.stopPropagation(ev); openCombinedOverlapPopup(ev.latlng); });
+        const poly = L.polygon(latlngs, { color, weight: 1.8, dashArray: '4,3', fillColor: color, fillOpacity: 0.11, pane: 'sectorsPane', renderer: sectorRenderer, interactive: false });
         return {
           kindLabel: '进近 APP', kindOrder: 1, color, area, latlngs,
           center: poly.getBounds().getCenter(),
@@ -278,32 +445,17 @@ async function loadCycle(cycle) {
   }
 
   // 3. Prohibited / Restricted / Danger Airspace
-  const airspaceRenderer = L.canvas({ pane: 'airspacePane', padding: 0.4, tolerance: 8 });
   if (spRes?.zones) {
     const colorMap = { P: '#dc2626', R: '#ea580c', D: '#9333ea' };
     for (const z of spRes.zones) {
       const col = colorMap[z.kind] || '#dc2626';
       let shp = null;
       if (z.shape === 'polygon' && z.points?.length >= 3) {
-        shp = L.polygon(z.points, { color: col, weight: 2, fillColor: col, fillOpacity: 0.24, pane: 'airspacePane', renderer: airspaceRenderer });
+        shp = L.polygon(z.points, { color: col, weight: 2, fillColor: col, fillOpacity: 0.24, pane: 'airspacePane', renderer: airspaceRenderer, interactive: false });
       } else if (z.shape === 'circle' && z.center && z.radiusKm) {
-        shp = L.circle(z.center, { radius: z.radiusKm * 1000, color: col, weight: 2, fillColor: col, fillOpacity: 0.24, pane: 'airspacePane', renderer: airspaceRenderer });
+        shp = L.circle(z.center, { radius: z.radiusKm * 1000, color: col, weight: 2, fillColor: col, fillOpacity: 0.24, pane: 'airspacePane', renderer: airspaceRenderer, interactive: false });
       }
       if (shp) {
-        shp.on('click', (ev) => {
-          L.DomEvent.stopPropagation(ev);
-          L.popup({ maxWidth: 340 })
-            .setLatLng(ev.latlng)
-            .setContent(
-              `<div style="font-size:12px;line-height:1.55;min-width:220px;">
-                <b style="color:${col};font-size:13px;">${z.id}（${z.label}）</b><br/>
-                <b>高度范围：</b>${z.lower || 'GND'} ~ ${z.upper || 'UNL'}<br/>
-                <b>类型：</b>${z.kind === 'P' ? '禁区 (Prohibited)' : (z.kind === 'R' ? '限制区 (Restricted)' : '危险区 (Danger)')}<br/>
-                <b>说明与备注：</b>${z.remarks || '—'}
-              </div>`
-            )
-            .openOn(map);
-        });
         shp.addTo(layers.airspace);
         dataset.zones.push(z);
       }
@@ -317,19 +469,7 @@ async function loadCycle(cycle) {
       const latlngs = a.p.map((pt) => [pt[1], pt[2]]);
       const col = AW_COLORS[a.s?.[0]] || '#0284c7';
       const line = L.polyline(latlngs, { color: col, weight: 2.2, opacity: 0.82, pane: 'airwaysPane', renderer: airwayRenderer, interactive: false });
-      const hitLine = L.polyline(latlngs, { color: col, weight: 16, opacity: 0.001, pane: 'airwaysPane', renderer: airwayRenderer, interactive: true });
-      const openAw = (ev) => {
-        L.DomEvent.stopPropagation(ev);
-        L.popup({ maxWidth: 340 })
-          .setLatLng(ev.latlng)
-          .setContent(`<div style="font-size:12px;line-height:1.5;"><b>航路 ${a.c}</b>（${a.p.length} 点）<br/>${a.p.map((pt) => pt[0]).join(' → ')}</div>`)
-          .openOn(map);
-      };
-      hitLine.on('mouseover', () => line.setStyle({ weight: 5, opacity: 1 }));
-      hitLine.on('mouseout', () => line.setStyle({ weight: 2.2, opacity: 0.82 }));
-      hitLine.on('click', openAw);
       line.addTo(layers.airways);
-      hitLine.addTo(layers.airways);
       dataset.airways.push({ code: a.c, line, pts: a.p });
     }
   }
@@ -340,66 +480,27 @@ async function loadCycle(cycle) {
       const [id, lat, lon, cat, type, freq, name, aw] = w;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       if (cat === 'navaid') {
-        const m = L.circleMarker([lat, lon], { radius: 4.8, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer, interactive: false });
-        const hm = L.circleMarker([lat, lon], { radius: 12, stroke: false, fillColor: '#10b981', fillOpacity: 0.001, pane: 'pointsPane', renderer: pointRenderer, interactive: true });
-        hm.on('mouseover', () => m.setStyle({ radius: 7.5, weight: 2 }));
-        hm.on('mouseout', () => m.setStyle({ radius: 4.8, weight: 1.2 }));
-        hm.on('click', (ev) => {
-          L.DomEvent.stopPropagation(ev);
-          L.popup({ maxWidth: 280 })
-            .setLatLng([lat, lon])
-            .setContent(`<div style="font-size:12px;line-height:1.5;"><b>${id} ${name || ''}</b><br/>${type || 'NAV'} · ${freq || ''}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`)
-            .openOn(map);
-        });
-        m.addTo(layers.navaids);
-        hm.addTo(layers.navaids);
+        L.circleMarker([lat, lon], { radius: 4.8, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer, interactive: false }).addTo(layers.navaids);
         dataset.navaids.push({ id, name, type, freq, lat, lon });
       } else {
-        const m = L.circleMarker([lat, lon], { radius: 3.6, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer, interactive: false });
-        const hm = L.circleMarker([lat, lon], { radius: 11, stroke: false, fillColor: '#f59e0b', fillOpacity: 0.001, pane: 'pointsPane', renderer: pointRenderer, interactive: true });
-        hm.on('mouseover', () => m.setStyle({ radius: 6.2, weight: 1.8 }));
-        hm.on('mouseout', () => m.setStyle({ radius: 3.6, weight: 1.0 }));
-        hm.on('click', (ev) => {
-          L.DomEvent.stopPropagation(ev);
-          L.popup({ maxWidth: 280 })
-            .setLatLng([lat, lon])
-            .setContent(`<div style="font-size:12px;line-height:1.5;"><b>${id}</b><br/>航路：${aw || '—'}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`)
-            .openOn(map);
-        });
-        m.addTo(layers.waypoints);
-        hm.addTo(layers.waypoints);
+        L.circleMarker([lat, lon], { radius: 3.6, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer, interactive: false }).addTo(layers.waypoints);
         dataset.waypoints.push({ id, lat, lon, aw });
       }
     }
   }
 
-  // 6. Airports (Clicking jumps directly to Section 2: 机场图!)
+  // 6. Airports
   const apList = Array.isArray(apRes) ? apRes : (apRes?.airports || []);
   for (const ap of apList) {
     if (!Number.isFinite(ap.lat) || !Number.isFinite(ap.lon)) continue;
     const isHmt = Boolean(ap.isHmt || /^(VH|VM|RC)/.test(ap.icao));
-    const m = L.circleMarker([ap.lat, ap.lon], {
+    L.circleMarker([ap.lat, ap.lon], {
       radius: isHmt ? 6.5 : 5.5,
       color: '#0f172a', weight: 1.4,
       fillColor: isHmt ? '#f59e0b' : '#e11d48',
       fillOpacity: 0.95,
-      pane: 'airportsPane',
-    });
-    m.on('click', (ev) => {
-      L.DomEvent.stopPropagation(ev);
-      L.popup({ maxWidth: 260 })
-        .setLatLng([ap.lat, ap.lon])
-        .setContent(`
-          <div style="font-size:12px;line-height:1.5;min-width:190px;">
-            <b style="color:${isHmt ? '#b45309' : '#e11d48'};">${ap.icao} ${ap.name || ''}</b> ${ap.iata ? '(' + ap.iata + ')' : ''}<br/>
-            标高：${ap.elevM ?? '—'} m · 跑道：${ap.maxRunwayM ?? '—'} m<br/>
-            进近：${ap.appCallsign || '—'} ${Array.isArray(ap.appFreqs) ? ap.appFreqs.join('/') : ''}<br/>
-            <a class="jump-ap-btn" href="./index.html?icao=${encodeURIComponent(ap.icao)}&cycle=${cycle}">✈ 进入②机场图 (${cycle}期)</a>
-          </div>
-        `)
-        .openOn(map);
-    });
-    m.addTo(layers.airports);
+      pane: 'airportsPane', renderer: airportRenderer, interactive: false,
+    }).addTo(layers.airports);
     dataset.airports.push(ap);
   }
 
@@ -454,7 +555,7 @@ document.getElementById('searchBox').addEventListener('input', (e) => {
   const out = [];
   for (const ap of dataset.airports) {
     if (`${ap.icao} ${ap.iata || ''} ${ap.name}`.toLowerCase().includes(q)) {
-      out.push({ tag: '机场', label: `${ap.icao} ${ap.name}`, go: () => map.flyTo([ap.lat, ap.lon], 10), openAp: ap.icao });
+      out.push({ tag: '机场', label: `${ap.icao} ${ap.name}`, go: () => { map.flyTo([ap.lat, ap.lon], 10); openAirportPopup(ap); } });
     }
     if (out.length > 25) break;
   }
@@ -466,13 +567,13 @@ document.getElementById('searchBox').addEventListener('input', (e) => {
   }
   for (const aw of dataset.airways) {
     if (aw.code.toLowerCase().includes(q)) {
-      out.push({ tag: '航路', label: aw.code, go: () => { map.fitBounds(aw.line.getBounds().pad(0.2)); aw.line.openPopup(); } });
+      out.push({ tag: '航路', label: aw.code, go: () => { map.fitBounds(aw.line.getBounds().pad(0.2)); openAirwayPopup(aw, aw.line.getBounds().getCenter()); } });
     }
     if (out.length > 50) break;
   }
   for (const n of dataset.navaids) {
     if (`${n.id} ${n.name}`.toLowerCase().includes(q)) {
-      out.push({ tag: '导航台', label: `${n.id} ${n.name} (${n.freq})`, go: () => map.flyTo([n.lat, n.lon], 9) });
+      out.push({ tag: '导航台', label: `${n.id} ${n.name} (${n.freq})`, go: () => { map.flyTo([n.lat, n.lon], 9); } });
     }
     if (out.length > 60) break;
   }
