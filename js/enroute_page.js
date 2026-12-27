@@ -66,7 +66,18 @@ const basemaps = {
 
 const map = L.map('map', { center: [33.5, 111.5], zoom: 5, preferCanvas: true, layers: [basemaps.whiteGrid] });
 let activeBasemap = basemaps.whiteGrid;
-const renderer = L.canvas({ padding: 0.4, tolerance: 12 });
+
+// Dedicated panes so airways / navaids / waypoints / airports sit ABOVE sector polygons and receive clicks first!
+map.createPane('sectorsPane').style.zIndex = 350;
+map.createPane('airspacePane').style.zIndex = 410;
+map.createPane('airwaysPane').style.zIndex = 460;
+map.createPane('pointsPane').style.zIndex = 510;
+map.createPane('airportsPane').style.zIndex = 560;
+
+const sectorRenderer = L.canvas({ pane: 'sectorsPane', padding: 0.4 });
+const airwayRenderer = L.canvas({ pane: 'airwaysPane', padding: 0.4, tolerance: 14 });
+const pointRenderer = L.canvas({ pane: 'pointsPane', padding: 0.4, tolerance: 14 });
+const renderer = sectorRenderer;
 
 const layers = {
   accSectors: L.layerGroup().addTo(map),
@@ -291,10 +302,16 @@ async function loadCycle(cycle) {
       if (!a.p || a.p.length < 2) continue;
       const latlngs = a.p.map((pt) => [pt[1], pt[2]]);
       const col = AW_COLORS[a.s?.[0]] || '#0284c7';
-      const line = L.polyline(latlngs, { color: col, weight: 2.2, opacity: 0.78, renderer });
-      line.on('mouseover', () => line.setStyle({ weight: 4.5, opacity: 1 }));
-      line.on('mouseout', () => line.setStyle({ weight: 2.2, opacity: 0.78 }));
-      line.bindPopup(`<div style="font-size:12px;"><b>航路 ${a.c}</b>（${a.p.length} 点）<br/>${a.p.map((pt) => pt[0]).join(' → ')}</div>`);
+      const line = L.polyline(latlngs, { color: col, weight: 2.2, opacity: 0.8, pane: 'airwaysPane', renderer: airwayRenderer });
+      line.on('mouseover', () => line.setStyle({ weight: 4.8, opacity: 1 }));
+      line.on('mouseout', () => line.setStyle({ weight: 2.2, opacity: 0.8 }));
+      line.on('click', (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        L.popup({ maxWidth: 340 })
+          .setLatLng(ev.latlng)
+          .setContent(`<div style="font-size:12px;line-height:1.5;"><b>航路 ${a.c}</b>（${a.p.length} 点）<br/>${a.p.map((pt) => pt[0]).join(' → ')}</div>`)
+          .openOn(map);
+      });
       line.addTo(layers.airways);
       dataset.airways.push({ code: a.c, line, pts: a.p });
     }
@@ -306,13 +323,25 @@ async function loadCycle(cycle) {
       const [id, lat, lon, cat, type, freq, name, aw] = w;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       if (cat === 'navaid') {
-        const m = L.circleMarker([lat, lon], { radius: 4.5, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, renderer });
-        m.bindPopup(`<div style="font-size:12px;"><b>${id} ${name || ''}</b><br/>${type || 'NAV'} · ${freq || ''}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`);
+        const m = L.circleMarker([lat, lon], { radius: 4.5, color: '#065f46', weight: 1.2, fillColor: '#10b981', fillOpacity: 0.92, pane: 'pointsPane', renderer: pointRenderer });
+        m.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          L.popup({ maxWidth: 280 })
+            .setLatLng([lat, lon])
+            .setContent(`<div style="font-size:12px;line-height:1.5;"><b>${id} ${name || ''}</b><br/>${type || 'NAV'} · ${freq || ''}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`)
+            .openOn(map);
+        });
         m.addTo(layers.navaids);
         dataset.navaids.push({ id, name, type, freq, lat, lon });
       } else {
-        const m = L.circleMarker([lat, lon], { radius: 3.4, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.9, renderer });
-        m.bindPopup(`<div style="font-size:12px;"><b>${id}</b><br/>航路：${aw || '—'}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`);
+        const m = L.circleMarker([lat, lon], { radius: 3.4, color: '#b45309', weight: 1.0, fillColor: '#f59e0b', fillOpacity: 0.9, pane: 'pointsPane', renderer: pointRenderer });
+        m.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          L.popup({ maxWidth: 280 })
+            .setLatLng([lat, lon])
+            .setContent(`<div style="font-size:12px;line-height:1.5;"><b>${id}</b><br/>航路：${aw || '—'}<br/>${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`)
+            .openOn(map);
+        });
         m.addTo(layers.waypoints);
         dataset.waypoints.push({ id, lat, lon, aw });
       }
@@ -329,15 +358,22 @@ async function loadCycle(cycle) {
       color: '#0f172a', weight: 1.4,
       fillColor: isHmt ? '#f59e0b' : '#e11d48',
       fillOpacity: 0.95,
+      pane: 'airportsPane',
     });
-    m.bindPopup(`
-      <div style="font-size:12px;line-height:1.5;min-width:190px;">
-        <b style="color:${isHmt ? '#b45309' : '#e11d48'};">${ap.icao} ${ap.name || ''}</b> ${ap.iata ? '(' + ap.iata + ')' : ''}<br/>
-        标高：${ap.elevM ?? '—'} m · 跑道：${ap.maxRunwayM ?? '—'} m<br/>
-        进近：${ap.appCallsign || '—'} ${Array.isArray(ap.appFreqs) ? ap.appFreqs.join('/') : ''}<br/>
-        <a class="jump-ap-btn" href="./index.html?icao=${encodeURIComponent(ap.icao)}&cycle=${cycle}">✈ 进入②机场图 (${cycle}期)</a>
-      </div>
-    `);
+    m.on('click', (ev) => {
+      L.DomEvent.stopPropagation(ev);
+      L.popup({ maxWidth: 260 })
+        .setLatLng([ap.lat, ap.lon])
+        .setContent(`
+          <div style="font-size:12px;line-height:1.5;min-width:190px;">
+            <b style="color:${isHmt ? '#b45309' : '#e11d48'};">${ap.icao} ${ap.name || ''}</b> ${ap.iata ? '(' + ap.iata + ')' : ''}<br/>
+            标高：${ap.elevM ?? '—'} m · 跑道：${ap.maxRunwayM ?? '—'} m<br/>
+            进近：${ap.appCallsign || '—'} ${Array.isArray(ap.appFreqs) ? ap.appFreqs.join('/') : ''}<br/>
+            <a class="jump-ap-btn" href="./index.html?icao=${encodeURIComponent(ap.icao)}&cycle=${cycle}">✈ 进入②机场图 (${cycle}期)</a>
+          </div>
+        `)
+        .openOn(map);
+    });
     m.addTo(layers.airports);
     dataset.airports.push(ap);
   }
