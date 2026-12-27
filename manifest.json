@@ -1,6 +1,6 @@
 {
-  "name": "NavDataPhaser · 中国航图与C919飞行计划",
-  "short_name": "NavDataPhaser",
+  "name": "NAIPChina · 中国航图与C919飞行计划",
+  "short_name": "NAIPChina",
   "description": "离线中国NAIP航图、Fenix 2606全程序、C919 FCOM智能签派与EFB跑道性能计算器",
   "start_url": "./planner.html",
   "display": "standalone",
