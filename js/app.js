@@ -1004,16 +1004,62 @@ function buildApproachProfileSvg(proc) {
     ptsHtml += `<text x="${x.toFixed(1)}" y="${fixLabelY.toFixed(1)}" text-anchor="${anchor}" fill="${p.isThr ? '#38bdf8' : '#cbd5e1'}" font-size="8" font-family="monospace">${p.id}</text>`;
   });
 
+  // Decision Height / Minimum Descent Altitude (DA/DH or MDA/MDH) reference line
+  const procNameUp = String(proc.name || '').toUpperCase();
+  const isIls = /^I\d|ILS/.test(procNameUp);
+  const isRnp = /^R\d|RNP|RNAV/.test(procNameUp);
+  let minimaKind = 'DA';
+  let minimaHgtM = null;
+  let minimaAltM = null;
+  let minimaIsRef = false;
+  if (proc.minima && (Number.isFinite(Number(proc.minima.daM)) || Number.isFinite(Number(proc.minima.dhM)))) {
+    minimaKind = proc.minima.kind === 'MDA' ? 'MDA' : 'DA';
+    minimaHgtM = Number.isFinite(Number(proc.minima.dhM)) ? Number(proc.minima.dhM) : Number(proc.minima.daM) - baseElevM;
+    minimaAltM = Number.isFinite(Number(proc.minima.daM)) ? Number(proc.minima.daM) : baseElevM + minimaHgtM;
+  } else if (isIls) {
+    minimaKind = 'DA';
+    minimaHgtM = 60; // Standard CAT I reference DH 60m (200ft)
+    minimaAltM = baseElevM + minimaHgtM;
+    minimaIsRef = true;
+  } else if (isRnp) {
+    minimaKind = 'DA';
+    minimaHgtM = 100; // Typical LNAV/VNAV reference
+    minimaAltM = baseElevM + minimaHgtM;
+    minimaIsRef = true;
+  } else {
+    minimaKind = 'MDA';
+    minimaHgtM = 120; // Typical non-precision reference
+    minimaAltM = baseElevM + minimaHgtM;
+    minimaIsRef = true;
+  }
+  const dhFt = Math.round(minimaHgtM * 3.28084);
+  const daFt = Math.round(minimaAltM * 3.28084);
+  const daLabelShort = `${minimaIsRef ? '参考' : ''}${minimaKind} ${Math.round(minimaAltM)}m (${minimaKind === 'DA' ? 'DH' : 'MDH'} ${Math.round(minimaHgtM)}m/${dhFt}ft)`;
+  const daY = yOf(Math.min(yMax, Math.max(yMin, minimaAltM)));
+  const daDistNm = Math.min(totalNm, Math.max(0.1, (minimaAltM - baseElevM - tchM) / (1852 * tanVpa)));
+  const daX = xOf(daDistNm);
+  const daLineHtml = `
+    <line x1="${pad.l}" y1="${daY.toFixed(1)}" x2="${thrX.toFixed(1)}" y2="${daY.toFixed(1)}"
+      stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.9"/>
+    <line x1="${daX.toFixed(1)}" y1="${daY.toFixed(1)}" x2="${daX.toFixed(1)}" y2="${groundY.toFixed(1)}"
+      stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.65"/>
+    <polygon points="${daX.toFixed(1)},${(daY - 3.5).toFixed(1)} ${(daX + 3.5).toFixed(1)},${daY.toFixed(1)} ${daX.toFixed(1)},${(daY + 3.5).toFixed(1)} ${(daX - 3.5).toFixed(1)},${daY.toFixed(1)}"
+      fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/>
+    <text x="${(pad.l + 4).toFixed(1)}" y="${Math.max(pad.t + 9, daY - 3.5).toFixed(1)}"
+      fill="#fbbf24" font-size="8" font-family="monospace" font-weight="700">${minimaIsRef ? '参考' : ''}${minimaKind} ${Math.round(minimaAltM)}m/${daFt}ft (${minimaKind === 'DA' ? 'DH' : 'MDH'} ${Math.round(minimaHgtM)}m/${dhFt}ft)</text>
+  `;
+
   const angleLabel = hasExplicitVpa ? `VPA ${nominalVpa.toFixed(1)}° (${gpPct}%)` : `参考坡度 ${nominalVpa.toFixed(1)}° (${gpPct}%)`;
   return `
     <div class="approach-profile-box">
       <div class="approach-profile-header">
         <span>进近下降坡面</span>
-        <span class="approach-profile-meta">${angleLabel} · 全程 ${totalNm.toFixed(1)} NM · 跑道标高 ${Math.round(aptElevM)} m</span>
+        <span class="approach-profile-meta">${angleLabel} · ${daLabelShort} · 全程 ${totalNm.toFixed(1)} NM · 跑道标高 ${Math.round(aptElevM)} m</span>
       </div>
       <svg viewBox="0 0 ${W} ${H}" class="approach-profile-svg" preserveAspectRatio="xMidYMid meet">
         ${gridHtml}
         ${gpAreaHtml}
+        ${daLineHtml}
         ${profileLineHtml}
         ${groundHtml}
         ${segLabelsHtml}
