@@ -731,10 +731,46 @@ html, body {
 
 .proc-leg-drawer {
   border-top: 1px solid var(--border);
-  background: rgba(11, 17, 32, 0.85);
-  max-height: 200px;
+  background: rgba(11, 17, 32, 0.92);
+  max-height: 220px;
   display: flex;
   flex-direction: column;
+}
+
+.proc-leg-drawer.has-profile {
+  max-height: 440px;
+}
+
+.approach-profile-box {
+  margin-bottom: 8px;
+  padding: 6px 8px 4px;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+}
+
+.approach-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fda4af;
+}
+
+.approach-profile-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  color: #cbd5e1;
+}
+
+.approach-profile-svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .leg-drawer-header {
@@ -1414,15 +1450,107 @@ html, body {
 
 /* Procedure Constraint Badge on Map */
 .proc-constraint-label {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border: 1px solid #0284c7 !important;
-  color: #0f172a !important;
-  font-family: var(--font-mono) !important;
-  font-size: 9.5px !important;
-  font-weight: 700 !important;
-  padding: 1px 4px !important;
-  border-radius: 3px !important;
+  background: transparent !important;
+  border: none !important;
+  pointer-events: none !important;
   white-space: nowrap !important;
+}
+
+.proc-c-inner {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  border-left: 3px solid #0284c7;
+  border-radius: 3px;
+  padding: 2px 5px;
+  color: #0f172a;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.25;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+}
+
+.proc-c-fix {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.proc-c-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.alt-above {
+  border-bottom: 1.5px solid #0284c7;
+  padding-bottom: 0;
+}
+
+.alt-below {
+  border-top: 1.5px solid #e11d48;
+  padding-top: 0;
+}
+
+.alt-at {
+  border-top: 1.5px solid #059669;
+  border-bottom: 1.5px solid #059669;
+}
+
+.alt-window {
+  border-top: 1.5px solid #d97706;
+  border-bottom: 1.5px solid #d97706;
+}
+
+.alt-window .alt-sep {
+  opacity: 0.65;
+  margin: 0 1px;
+}
+
+.alt-map {
+  color: #e11d48;
+  font-weight: 700;
+}
+
+.spd-tag {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.vpa-tag {
+  color: #be123c;
+  font-weight: 700;
+}
+
+.leg-table .spd-tag,
+.leg-table .vpa-tag,
+.leg-table .alt-map {
+  color: #fda4af;
+}
+
+.leg-table .spd-tag {
+  color: #5eead4;
+}
+
+.leg-table .alt-above {
+  border-bottom-color: #38bdf8;
+}
+
+.leg-table .alt-below {
+  border-top-color: #fb7185;
+}
+
+.leg-table .alt-at {
+  border-top-color: #34d399;
+  border-bottom-color: #34d399;
+}
+
+.leg-table .alt-window {
+  border-top-color: #fbbf24;
+  border-bottom-color: #fbbf24;
 }
 
 .rwy-end-label {

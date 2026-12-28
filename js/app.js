@@ -670,27 +670,391 @@ function renderProcedureList() {
   procList.appendChild(frag);
 }
 
+function parseAltConstraint(leg) {
+  const raw = String(leg?.alt || '').trim();
+  if (!raw) return { kind: 'none', raw: '', text: '', html: '', unit: leg?.altUnit || 'm', refM: null, loM: null, hiM: null };
+  if (/^MAP/i.test(raw)) {
+    return { kind: 'map', raw, text: 'MAPt', html: '<span class="alt-map">MAPt</span>', unit: '', refM: null, loM: null, hiM: null };
+  }
+  const unit = leg?.altUnit === 'ft' ? 'ft' : 'm';
+  const toM = (v) => (unit === 'ft' ? v * 0.3048 : v);
+
+  // ARINC 424 window format e.g. 05910B04930A (below hi / above lo)
+  const winMatch = raw.match(/^(\d+(?:\.\d+)?)B(\d+(?:\.\d+)?)A$/i);
+  if (winMatch) {
+    const hi = parseFloat(winMatch[1]);
+    const lo = parseFloat(winMatch[2]);
+    const hiStr = String(hi);
+    const loStr = String(lo);
+    return {
+      kind: 'window',
+      raw,
+      text: `${loStr}–${hiStr}${unit}`,
+      html: `<span class="alt-window">${hiStr}<span class="alt-sep">/</span>${loStr}${unit}</span>`,
+      unit,
+      refM: toM((hi + lo) / 2),
+      loM: toM(lo),
+      hiM: toM(hi),
+    };
+  }
+
+  // Range format e.g. 1500-2100
+  const rangeMatch = raw.match(/^(\d+(?:\.\d+)?)\s*[-~]\s*(\d+(?:\.\d+)?)$/);
+  if (rangeMatch) {
+    const a = parseFloat(rangeMatch[1]);
+    const b = parseFloat(rangeMatch[2]);
+    const lo = Math.min(a, b);
+    const hi = Math.max(a, b);
+    return {
+      kind: 'window',
+      raw,
+      text: `${lo}–${hi}${unit}`,
+      html: `<span class="alt-window">${hi}<span class="alt-sep">/</span>${lo}${unit}</span>`,
+      unit,
+      refM: toM((lo + hi) / 2),
+      loM: toM(lo),
+      hiM: toM(hi),
+    };
+  }
+
+  // At or above e.g. 2400+
+  const aboveMatch = raw.match(/^(\d+(?:\.\d+)?)\s*\+$/);
+  if (aboveMatch) {
+    const val = parseFloat(aboveMatch[1]);
+    return {
+      kind: 'above',
+      raw,
+      text: `≥${val}${unit}`,
+      html: `<span class="alt-above">${val}${unit}</span>`,
+      unit,
+      refM: toM(val),
+      loM: toM(val),
+      hiM: null,
+    };
+  }
+
+  // At or below e.g. 1800-
+  const belowMatch = raw.match(/^(\d+(?:\.\d+)?)\s*-$/);
+  if (belowMatch) {
+    const val = parseFloat(belowMatch[1]);
+    return {
+      kind: 'below',
+      raw,
+      text: `≤${val}${unit}`,
+      html: `<span class="alt-below">${val}${unit}</span>`,
+      unit,
+      refM: toM(val),
+      loM: null,
+      hiM: toM(val),
+    };
+  }
+
+  // Exact altitude e.g. 1500
+  const exactMatch = raw.match(/^(\d+(?:\.\d+)?)$/);
+  if (exactMatch) {
+    const val = parseFloat(exactMatch[1]);
+    return {
+      kind: 'at',
+      raw,
+      text: `${val}${unit}`,
+      html: `<span class="alt-at">${val}${unit}</span>`,
+      unit,
+      refM: toM(val),
+      loM: toM(val),
+      hiM: toM(val),
+    };
+  }
+
+  return { kind: 'other', raw, text: `${raw}${unit}`, html: `<span class="alt-other">${raw}${unit}</span>`, unit, refM: null, loM: null, hiM: null };
+}
+
+function formatSpeedConstraint(leg) {
+  const raw = String(leg?.speed || '').trim();
+  if (!raw) return '';
+  if (/[a-zA-Z]/.test(raw)) return raw;
+  return `${raw}kt`;
+}
+
+function formatVpaConstraint(leg) {
+  const raw = String(leg?.vpa || '').trim();
+  if (!raw) return '';
+  const num = parseFloat(raw);
+  if (!Number.isFinite(num)) return raw;
+  return `${num.toFixed(1)}°`;
+}
+
+function buildConstraintBadgeHtml(pt, accentColor) {
+  const alt = parseAltConstraint(pt.leg);
+  const spd = formatSpeedConstraint(pt.leg);
+  const vpa = formatVpaConstraint(pt.leg);
+  const fixText = `${pt.label}${pt.leg.flyover ? '◉' : ''}`;
+  const detailParts = [];
+  if (alt.kind !== 'none') detailParts.push(alt.html);
+  if (spd) detailParts.push(`<span class="spd-tag">${spd}</span>`);
+  if (vpa) detailParts.push(`<span class="vpa-tag">${vpa}</span>`);
+  const detailHtml = detailParts.length
+    ? `<div class="proc-c-row">${detailParts.join('')}</div>`
+    : '';
+  return `<div class="proc-c-inner" style="border-left-color:${accentColor}">
+    <div class="proc-c-fix">${fixText}</div>
+    ${detailHtml}
+  </div>`;
+}
+
+function buildApproachProfileSvg(proc) {
+  if (!proc || proc.type !== 'IAP' || !Array.isArray(proc.legs) || !proc.legs.length) return '';
+
+  const wpLookup = buildWaypointLookup();
+  const rwyId = proc.runway ? proc.runway.split('/')[0] : '';
+  const rwyThr = rwyId ? wpLookup.get(`RW${rwyId}`) : null;
+  const aptElevM = Number.isFinite(Number(state.currentAirportMeta?.elevM))
+    ? Number(state.currentAirportMeta.elevM)
+    : 0;
+
+  // Collect non-missed legs that have coordinates
+  const rawPts = [];
+  for (const leg of proc.legs) {
+    if (leg.missed) break;
+    if (!leg.fix) continue;
+    const wp = wpLookup.get(leg.fix.toUpperCase());
+    if (!wp) continue;
+    const alt = parseAltConstraint(leg);
+    const vpaNum = parseFloat(leg.vpa);
+    rawPts.push({
+      id: wp.id,
+      lat: wp.lat,
+      lon: wp.lon,
+      leg,
+      alt,
+      spd: formatSpeedConstraint(leg),
+      vpa: Number.isFinite(vpaNum) && vpaNum > 0 ? vpaNum : null,
+      isMap: Boolean(leg.mapt || alt.kind === 'map'),
+      isThr: /^RW\d/i.test(wp.id),
+    });
+  }
+
+  if (rawPts.length < 2) return '';
+
+  // Append runway threshold anchor if not already present and within 12 NM of last fix
+  const lastPt = rawPts[rawPts.length - 1];
+  if (rwyThr && !lastPt.isThr) {
+    const dToThr = calcDistanceAndBearing(lastPt.lat, lastPt.lon, rwyThr.lat, rwyThr.lon).nm;
+    if (dToThr > 0.05 && dToThr < 12) {
+      rawPts.push({
+        id: `RW${rwyId}`,
+        lat: rwyThr.lat,
+        lon: rwyThr.lon,
+        leg: { alt: '', altUnit: 'm', speed: '', vpa: '' },
+        alt: { kind: 'thr', raw: '', text: `${Math.round(aptElevM)}m`, refM: aptElevM, loM: aptElevM, hiM: aptElevM },
+        spd: '',
+        vpa: null,
+        isMap: false,
+        isThr: true,
+      });
+    }
+  }
+
+  // Compute cumulative distance from first fix and distance-to-end (NM)
+  const cumNm = [0];
+  for (let i = 1; i < rawPts.length; i++) {
+    const d = calcDistanceAndBearing(rawPts[i - 1].lat, rawPts[i - 1].lon, rawPts[i].lat, rawPts[i].lon).nm;
+    cumNm.push(cumNm[i - 1] + d);
+  }
+  const totalNm = Math.max(cumNm[cumNm.length - 1], 0.5);
+  rawPts.forEach((p, i) => {
+    p.distRemNm = totalNm - cumNm[i];
+  });
+
+  // Determine nominal glidepath / descent angle
+  const vpaValues = rawPts.map((p) => p.vpa).filter((v) => v !== null);
+  const hasExplicitVpa = vpaValues.length > 0;
+  const nominalVpa = hasExplicitVpa ? vpaValues[vpaValues.length - 1] : 3.0;
+  const tchM = 15; // ~50 ft threshold crossing height
+  const baseElevM = rawPts[rawPts.length - 1].isThr ? aptElevM : aptElevM;
+  const tanVpa = Math.tan((nominalVpa * Math.PI) / 180);
+  const gpPct = (tanVpa * 100).toFixed(2);
+
+  // Fill nominal altitude for plotting when MAPt / threshold lacks numeric altitude
+  for (const p of rawPts) {
+    p.gpAltM = baseElevM + tchM + p.distRemNm * 1852 * tanVpa;
+    p.plotAltM = p.alt.refM !== null ? p.alt.refM : p.gpAltM;
+  }
+
+  // Y scale bounds
+  const allAlts = [baseElevM];
+  for (const p of rawPts) {
+    allAlts.push(p.plotAltM);
+    if (p.distRemNm <= 12) allAlts.push(p.gpAltM);
+  }
+  const rawMin = Math.min(...allAlts);
+  const rawMax = Math.max(...allAlts);
+  const yMin = Math.floor((rawMin - 60) / 100) * 100;
+  const yMax = Math.ceil((rawMax + 180) / 200) * 200;
+  const ySpan = Math.max(yMax - yMin, 300);
+
+  // SVG dimensions
+  const W = 400;
+  const H = 178;
+  const pad = { l: 42, r: 16, t: 22, b: 34 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // X runs left (farther, totalNm) -> right (threshold, 0 NM)
+  const xOf = (distRemNm) => pad.l + ((totalNm - distRemNm) / totalNm) * plotW;
+  const yOf = (altM) => pad.t + (1 - (altM - yMin) / ySpan) * plotH;
+
+  // Gridlines (4 horizontal steps)
+  const yGridCount = 4;
+  let gridHtml = '';
+  for (let i = 0; i <= yGridCount; i++) {
+    const val = yMin + (ySpan * i) / yGridCount;
+    const y = yOf(val);
+    gridHtml += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
+    gridHtml += `<text x="${pad.l - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace">${Math.round(val)}</text>`;
+  }
+
+  // Distance ticks (bottom axis)
+  const xTicks = 4;
+  for (let i = 0; i <= xTicks; i++) {
+    const dRem = (totalNm * i) / xTicks;
+    const x = xOf(dRem);
+    gridHtml += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(148,163,184,0.10)" stroke-width="1"/>`;
+    gridHtml += `<text x="${x.toFixed(1)}" y="${H - pad.b + 12}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">${dRem.toFixed(1)}</text>`;
+  }
+
+  // Ground / Runway baseline
+  const groundY = yOf(baseElevM);
+  const thrX = xOf(0);
+  const groundHtml = `
+    <line x1="${pad.l}" y1="${groundY.toFixed(1)}" x2="${W - pad.r}" y2="${groundY.toFixed(1)}" stroke="#64748b" stroke-width="1.2"/>
+    <rect x="${(thrX - 10).toFixed(1)}" y="${(groundY - 2).toFixed(1)}" width="14" height="4" fill="#e2e8f0" rx="1"/>
+  `;
+
+  // Theoretical glidepath slope line (clipped to yMax)
+  const maxGpDist = Math.min(totalNm, (yMax - baseElevM - tchM) / (1852 * tanVpa));
+  const gpX1 = xOf(maxGpDist);
+  const gpY1 = yOf(baseElevM + tchM + maxGpDist * 1852 * tanVpa);
+  const gpX2 = xOf(0);
+  const gpY2 = yOf(baseElevM + tchM);
+  const gpAreaHtml = `
+    <polygon points="${gpX1.toFixed(1)},${groundY.toFixed(1)} ${gpX1.toFixed(1)},${gpY1.toFixed(1)} ${gpX2.toFixed(1)},${gpY2.toFixed(1)} ${gpX2.toFixed(1)},${groundY.toFixed(1)}"
+      fill="rgba(225,29,72,0.10)"/>
+    <line x1="${gpX1.toFixed(1)}" y1="${gpY1.toFixed(1)}" x2="${gpX2.toFixed(1)}" y2="${gpY2.toFixed(1)}"
+      stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4 3"/>
+  `;
+
+  // Actual procedure descent polyline connecting constrained points
+  const polyPts = rawPts.map((p) => `${xOf(p.distRemNm).toFixed(1)},${yOf(p.plotAltM).toFixed(1)}`).join(' ');
+  const profileFillPts = `${xOf(rawPts[0].distRemNm).toFixed(1)},${groundY.toFixed(1)} ${polyPts} ${xOf(rawPts[rawPts.length - 1].distRemNm).toFixed(1)},${groundY.toFixed(1)}`;
+  const profileLineHtml = `
+    <polygon points="${profileFillPts}" fill="rgba(56,189,248,0.08)"/>
+    <polyline points="${polyPts}" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linejoin="round"/>
+  `;
+
+  // Segment slope gradient labels (between adjacent points with numeric alt)
+  let segLabelsHtml = '';
+  for (let i = 0; i < rawPts.length - 1; i++) {
+    const a = rawPts[i];
+    const b = rawPts[i + 1];
+    const dNm = a.distRemNm - b.distRemNm;
+    if (dNm < 0.8) continue;
+    const dh = a.plotAltM - b.plotAltM;
+    if (dh <= 10) continue;
+    const deg = (Math.atan2(dh, dNm * 1852) * 180) / Math.PI;
+    if (deg < 0.5 || deg > 8) continue;
+    const mx = (xOf(a.distRemNm) + xOf(b.distRemNm)) / 2;
+    const my = (yOf(a.plotAltM) + yOf(b.plotAltM)) / 2 - 5;
+    segLabelsHtml += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="#fda4af" font-size="8" font-family="monospace">${deg.toFixed(1)}°</text>`;
+  }
+
+  // Waypoint markers, constraint bars, and non-overlapping labels
+  let ptsHtml = '';
+  let lastLabelX = -999;
+  rawPts.forEach((p, idx) => {
+    const x = xOf(p.distRemNm);
+    const y = yOf(p.plotAltM);
+    const barColor = p.isThr ? '#e2e8f0' : '#fda4af';
+
+    // Vertical guide
+    ptsHtml += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${groundY.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="0.9" stroke-dasharray="2 2"/>`;
+
+    // Standard constraint bar(s)
+    if (p.alt.kind === 'above' || p.alt.kind === 'at' || p.alt.kind === 'window') {
+      ptsHtml += `<line x1="${(x - 6).toFixed(1)}" y1="${(y + 5).toFixed(1)}" x2="${(x + 6).toFixed(1)}" y2="${(y + 5).toFixed(1)}" stroke="${barColor}" stroke-width="1.6"/>`;
+    }
+    if (p.alt.kind === 'below' || p.alt.kind === 'at' || p.alt.kind === 'window') {
+      ptsHtml += `<line x1="${(x - 6).toFixed(1)}" y1="${(y - 5).toFixed(1)}" x2="${(x + 6).toFixed(1)}" y2="${(y - 5).toFixed(1)}" stroke="${barColor}" stroke-width="1.6"/>`;
+    }
+
+    // Node dot
+    ptsHtml += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.isThr || p.isMap ? 3.5 : 3}" fill="${p.isThr ? '#38bdf8' : '#0f172a'}" stroke="${p.isThr ? '#e0f2fe' : '#f43f5e'}" stroke-width="1.6"/>`;
+
+    // Label placement (alternate height if close horizontally)
+    const isEdge = idx === 0 || idx === rawPts.length - 1;
+    const anchor = idx === 0 ? 'start' : idx === rawPts.length - 1 ? 'end' : 'middle';
+    const closePrev = !isEdge && x - lastLabelX < 40;
+    const altLabelY = closePrev ? Math.max(pad.t + 8, y - 18) : Math.max(pad.t + 8, y - 9);
+    const fixLabelY = closePrev ? H - 3 : H - 12;
+    lastLabelX = x;
+
+    const altTxt = p.isThr ? `${Math.round(aptElevM)}m` : p.alt.text || '';
+    if (altTxt) {
+      ptsHtml += `<text x="${x.toFixed(1)}" y="${altLabelY.toFixed(1)}" text-anchor="${anchor}" fill="#f8fafc" font-size="8.2" font-family="monospace" font-weight="600">${altTxt}</text>`;
+    }
+    ptsHtml += `<text x="${x.toFixed(1)}" y="${fixLabelY.toFixed(1)}" text-anchor="${anchor}" fill="${p.isThr ? '#38bdf8' : '#cbd5e1'}" font-size="8" font-family="monospace">${p.id}</text>`;
+  });
+
+  const angleLabel = hasExplicitVpa ? `VPA ${nominalVpa.toFixed(1)}° (${gpPct}%)` : `参考坡度 ${nominalVpa.toFixed(1)}° (${gpPct}%)`;
+  return `
+    <div class="approach-profile-box">
+      <div class="approach-profile-header">
+        <span>进近下降坡面</span>
+        <span class="approach-profile-meta">${angleLabel} · 全程 ${totalNm.toFixed(1)} NM · 跑道标高 ${Math.round(aptElevM)} m</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" class="approach-profile-svg" preserveAspectRatio="xMidYMid meet">
+        ${gridHtml}
+        ${gpAreaHtml}
+        ${profileLineHtml}
+        ${groundHtml}
+        ${segLabelsHtml}
+        ${ptsHtml}
+        <text x="${pad.l}" y="12" fill="#94a3b8" font-size="8.5" font-family="monospace">高度 (m)</text>
+        <text x="${W - pad.r}" y="12" text-anchor="end" fill="#fda4af" font-size="8.5" font-family="monospace">${hasExplicitVpa ? `GP ${nominalVpa.toFixed(1)}°` : `Ref ${nominalVpa.toFixed(1)}°`}</text>
+      </svg>
+    </div>
+  `;
+}
+
 function showProcLegDrawer(proc) {
   legDrawerTitle.textContent = `${proc.title} (${proc.chartNo})`;
+  const hasVpa = proc.legs.some((l) => Boolean(l.vpa));
+  const profileHtml = proc.type === 'IAP' ? buildApproachProfileSvg(proc) : '';
+  procLegDrawer.classList.toggle('has-profile', Boolean(profileHtml));
+
   const rows = proc.legs
-    .map(
-      (l, i) => `
+    .map((l, i) => {
+      const alt = parseAltConstraint(l);
+      const spd = formatSpeedConstraint(l);
+      const vpa = formatVpaConstraint(l);
+      return `
       <tr>
         <td>${i + 1}</td>
         <td>${l.pathTerm}${l.arcCenter ? `[${l.arcCenter},${l.arcRadiusNm}]` : ''}${l.missed ? ' <span style="color:#94a3b8;font-size:10px;">[复飞]</span>' : ''}</td>
         <td><strong>${l.fix || '-'}</strong>${l.flyover ? ' ◉' : ''}</td>
         <td>${l.course || '-'}</td>
         <td>${l.turn || '-'}</td>
-        <td>${l.alt ? `${l.alt}${l.altUnit === 'ft' ? 'ft' : ''}` : '-'}</td>
-        <td>${l.speed || '-'}</td>
-      </tr>`
-    )
+        <td>${alt.kind !== 'none' ? alt.html : '-'}</td>
+        <td>${spd || '-'}</td>
+        ${hasVpa ? `<td>${vpa || '-'}</td>` : ''}
+      </tr>`;
+    })
     .join('');
 
   legDrawerBody.innerHTML = `
+    ${profileHtml}
     <table class="leg-table">
       <thead>
-        <tr><th>#</th><th>航径</th><th>定位点</th><th>航向</th><th>转弯</th><th>高度(m)</th><th>速度(kt)</th></tr>
+        <tr><th>#</th><th>航径</th><th>定位点</th><th>航向</th><th>转弯</th><th>高度限制</th><th>速度</th>${hasVpa ? '<th>坡角</th>' : ''}</tr>
       </thead>
       <tbody>${rows}</tbody>
     </table>
@@ -850,19 +1214,16 @@ function renderSelectedProcedures(fitNew = false) {
         weight: 2.2,
       }).addTo(proceduresLayer);
 
-      const constraintParts = [];
-      if (pt.leg.alt) constraintParts.push(`${pt.leg.alt}${pt.leg.altUnit === 'ft' ? 'ft' : 'm'}`);
-      if (pt.leg.speed) constraintParts.push(pt.leg.speed);
-      if (constraintParts.length) {
-        L.marker([pt.lat, pt.lon], {
-          interactive: false,
-          icon: L.divIcon({
-            className: 'proc-constraint-label',
-            html: `${pt.label} · ${constraintParts.join(' ')}`,
-            iconAnchor: [-8, 16],
-          }),
-        }).addTo(proceduresLayer);
-      }
+      L.marker([pt.lat, pt.lon], {
+        interactive: false,
+        zIndexOffset: pt.leg.alt || pt.leg.speed || pt.leg.vpa ? 400 : 200,
+        icon: L.divIcon({
+          className: 'proc-constraint-label',
+          html: buildConstraintBadgeHtml(pt, ptColor),
+          iconSize: null,
+          iconAnchor: [-8, 12],
+        }),
+      }).addTo(proceduresLayer);
     }
   }
 
