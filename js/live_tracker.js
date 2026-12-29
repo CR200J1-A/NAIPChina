@@ -159,7 +159,8 @@ export function initLiveTracker(map, triggerBtnId = 'btnLiveTrack') {
     </div>
     <div class="ndp-lt-row">
       <button type="button" class="ndp-lt-btn" id="ndpLtGps">📍 本机 GPS</button>
-      <button type="button" class="ndp-lt-btn" id="ndpLtDemo">🧪 模拟演示</button>
+      <button type="button" class="ndp-lt-btn" id="ndpLtFenix" style="border-color:#38bdf8;color:#7dd3fc;">🛩 Fenix/MSFS</button>
+      <button type="button" class="ndp-lt-btn" id="ndpLtDemo">🧪 模拟</button>
     </div>
     <label class="ndp-lt-label" for="ndpLtUrl">ADS-B (dump1090 aircraft.json) 或手机 GPS 桥接 URL：</label>
     <input type="text" class="ndp-lt-input" id="ndpLtUrl" placeholder="http://192.168.1.100:8080/data/aircraft.json" />
@@ -195,6 +196,7 @@ export function initLiveTracker(map, triggerBtnId = 'btnLiveTrack') {
 
   const elClose = panel.querySelector('#ndpLtClose');
   const elGps = panel.querySelector('#ndpLtGps');
+  const elFenix = panel.querySelector('#ndpLtFenix');
   const elDemo = panel.querySelector('#ndpLtDemo');
   const elUrl = panel.querySelector('#ndpLtUrl');
   const elInterval = panel.querySelector('#ndpLtInterval');
@@ -630,11 +632,21 @@ export function initLiveTracker(map, triggerBtnId = 'btnLiveTrack') {
     demoTimer = setInterval(step, 1200);
   }
 
+  function startFenixFeed() {
+    elUrl.value = './api/fenix/position';
+    elInterval.value = '1000';
+    elGcj.checked = false;
+    startFeed();
+    setStatus('正在连接本地 Fenix / MSFS 实时位置 (./api/fenix/position)...', 'ok');
+  }
+
   // Event wiring
   triggerBtn.addEventListener('click', () => panel.classList.toggle('hidden'));
   elClose.addEventListener('click', () => panel.classList.add('hidden'));
   elGps.addEventListener('click', startGps);
+  elFenix.addEventListener('click', startFenixFeed);
   elFeed.addEventListener('click', startFeed);
+  window.__ndpLiveTracker = { startFenixFeed, startGps, stopAll, openPanel: () => panel.classList.remove('hidden') };
   elDemo.addEventListener('click', startDemo);
   elStop.addEventListener('click', stopAll);
   elClear.addEventListener('click', clearTrails);

@@ -612,11 +612,23 @@ function getFilteredProcedures() {
     }
     if (q) {
       const fixes = p.legs.map((l) => l.fix).join(' ');
-      const hay = `${p.title} ${p.name} ${p.runway} ${p.chartNo} ${fixes}`.toLowerCase();
+      const hay = `${p.title} ${p.name} ${p.subType || ''} ${p.runway} ${p.chartNo} ${fixes}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
+}
+
+function getProcDisplayTag(p) {
+  return p.type === 'IAP' && p.subType ? p.subType : p.type;
+}
+
+function getProcTagClass(p) {
+  if (p.type === 'IAP' && p.subType) {
+    const key = String(p.subType).toUpperCase().replace(/[\s/]+/g, '-');
+    return `proc-type-IAP proc-sub-${key}`;
+  }
+  return `proc-type-${p.type}`;
 }
 
 function renderProcedureList() {
@@ -631,11 +643,13 @@ function renderProcedureList() {
     const row = document.createElement('div');
     row.className = `proc-row ${checked ? 'active' : ''}`;
     const fixChain = p.legs.map((l) => l.fix).filter(Boolean).join(' → ');
+    const tagText = getProcDisplayTag(p);
+    const tagCls = getProcTagClass(p);
     row.innerHTML = `
       <input type="checkbox" ${checked ? 'checked' : ''} />
       <div class="proc-info">
         <div class="proc-title-line">
-          <span class="proc-type-tag proc-type-${p.type}">${p.type}</span>
+          <span class="proc-type-tag ${tagCls}">${tagText}</span>
           <span>${p.runway ? `RWY${p.runway}` : ''} ${p.name}</span>
         </div>
         <div class="proc-meta" title="${fixChain}">${fixChain || p.title} (${p.chartNo})</div>
@@ -1006,8 +1020,8 @@ function buildApproachProfileSvg(proc) {
 
   // Decision Height / Minimum Descent Altitude (DA/DH or MDA/MDH) reference line
   const procNameUp = String(proc.name || '').toUpperCase();
-  const isIls = /^I\d|ILS/.test(procNameUp);
-  const isRnp = /^R\d|RNP|RNAV/.test(procNameUp);
+  const isIls = proc.subType === 'ILS' || proc.subType === 'ILS/DME' || /^I\d|ILS/.test(procNameUp);
+  const isRnp = proc.subType === 'RNP' || proc.subType === 'RNP AR' || /^R\d|RNP|RNAV/.test(procNameUp);
   let minimaKind = 'DA';
   let minimaHgtM = null;
   let minimaAltM = null;
@@ -1072,7 +1086,8 @@ function buildApproachProfileSvg(proc) {
 }
 
 function showProcLegDrawer(proc) {
-  legDrawerTitle.textContent = `${proc.title} (${proc.chartNo})`;
+  const subLabel = proc.type === 'IAP' && proc.subType ? ` [${proc.subType}]` : '';
+  legDrawerTitle.textContent = `${proc.title}${subLabel} (${proc.chartNo})`;
   const hasVpa = proc.legs.some((l) => Boolean(l.vpa));
   const profileHtml = proc.type === 'IAP' ? buildApproachProfileSvg(proc) : '';
   procLegDrawer.classList.toggle('has-profile', Boolean(profileHtml));

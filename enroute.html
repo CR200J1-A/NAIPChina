@@ -74,9 +74,12 @@
       <a class="mod-tab" href="./index.html" id="navAirportLink">② 机场图</a>
       <a class="mod-tab" href="./planner.html" id="navPlannerLink">③ 航路规划</a>
     </nav>
-    <div class="cycle-switch" title="切换 AIRAC 数据周期">
-      <button type="button" class="cyc-btn" data-cycle="2606">2606 期</button>
-      <button type="button" class="cyc-btn active" data-cycle="2613">2613 期</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="btnLiveTrack" style="padding:5px 10px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:11.5px;font-weight:700;cursor:pointer;">📡 定位/ADS-B</button>
+      <div class="cycle-switch" title="切换 AIRAC 数据周期">
+        <button type="button" class="cyc-btn" data-cycle="2606">2606 期</button>
+        <button type="button" class="cyc-btn active" data-cycle="2613">2613 期</button>
+      </div>
     </div>
   </header>
 
@@ -141,6 +144,7 @@
   </div>
 
   <script src="./vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="./js/enroute_page.js?v=20261227c"></script>
+  <script type="module" src="./js/enroute_page.js?v=20261228a"></script>
+  <script type="module" src="./js/fenix_bridge.js"></script>
 </body>
 </html>

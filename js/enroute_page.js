@@ -1,3 +1,5 @@
+import { initLiveTracker } from './live_tracker.js';
+
 const CYCLE_FILES = {
   '2606': {
     airways: './data/china_airways.json',
@@ -589,3 +591,4 @@ document.getElementById('searchBox').addEventListener('input', (e) => {
 });
 
 loadCycle(currentCycle);
+initLiveTracker(map, 'btnLiveTrack');
