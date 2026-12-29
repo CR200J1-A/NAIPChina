@@ -376,16 +376,20 @@ export async function fetchChartPdfBytes(urlOrMeta) {
           `https://huggingface.co/datasets/${HF_DATASET_REPO}/resolve/main`,
         ];
     let lastStatus = 0;
-    for (const base of orderedBases) {
-      const remoteUrl = `${base}/${prefix}${encodeURIComponent(region)}/${encodeURIComponent(cleanIcao)}/${encodeURIComponent(cleanFile)}`;
-      try {
-        const resp = await fetch(remoteUrl, { mode: 'cors' });
-        if (resp.ok) {
-          return new Uint8Array(await resp.arrayBuffer());
+    const cycleTryList = cycle === '2613' ? ['2613', '2606'] : ['2606'];
+    for (const tryCycle of cycleTryList) {
+      const tryPrefix = getCyclePathPrefix(tryCycle);
+      for (const base of orderedBases) {
+        const remoteUrl = `${base}/${tryPrefix}${encodeURIComponent(region)}/${encodeURIComponent(cleanIcao)}/${encodeURIComponent(cleanFile)}`;
+        try {
+          const resp = await fetch(remoteUrl, { mode: 'cors' });
+          if (resp.ok) {
+            return new Uint8Array(await resp.arrayBuffer());
+          }
+          lastStatus = resp.status;
+        } catch {
+          // Try next mirror
         }
-        lastStatus = resp.status;
-      } catch {
-        // Try next mirror
       }
     }
     throw new Error(`云端航图加载失败 (${cycle} ${cleanIcao}/${cleanFile}, HTTP ${lastStatus || 'network'})`);
