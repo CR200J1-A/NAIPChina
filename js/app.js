@@ -1257,8 +1257,26 @@ function renderSelectedProcedures(fitNew = false) {
       }
     }
 
+    const magVar = Number(state.currentAirportMeta?.magVar || 0);
     for (const leg of proc.legs) {
-      if (!leg.fix) continue;
+      if (!leg.fix) {
+        // Project missed approach CA/VA/FA/CD vector leg (no fix, has magnetic course) as a 4 NM dashed gray segment
+        if (leg.missed && leg.course && pts.length > 0) {
+          const prev = pts[pts.length - 1];
+          const crsMag = parseFloat(leg.course);
+          if (Number.isFinite(crsMag)) {
+            const crsTrue = (crsMag + magVar + 360) % 360;
+            const dest = destinationPoint(prev.lat, prev.lon, crsTrue, 4 * 1852);
+            pts.push({
+              lat: dest.lat,
+              lon: dest.lon,
+              label: `${leg.pathTerm} ${String(Math.round(crsMag)).padStart(3, '0')}°`,
+              leg: { ...leg, _virtualMissed: true },
+            });
+          }
+        }
+        continue;
+      }
       const wp = wpLookup.get(leg.fix.toUpperCase());
       if (wp) {
         pts.push({ lat: wp.lat, lon: wp.lon, label: wp.id, leg });
