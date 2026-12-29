@@ -58,9 +58,9 @@
         <button type="button" id="btnAirportJump" class="btn btn-primary btn-xs">跳转</button>
       </div>
 
-      <!-- PDF Upload / Dropzone -->
-      <section class="upload-section">
-        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="上传或拖拽 PDF 航图文件">
+      <!-- PDF Upload / Dropzone (hidden to keep sidebar compact) -->
+      <section class="upload-section" style="padding:0;border:none;">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="上传或拖拽 PDF 航图文件" style="display:none;">
           <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" multiple hidden />
           <div class="drop-zone-icon">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -75,13 +75,13 @@
             <span>自动识别航路点、导航台、程序、跑道、停机位与机场图</span>
           </div>
         </div>
-        <div class="upload-options">
+        <div class="upload-options" style="display:none;">
           <label class="checkbox-label">
             <input type="checkbox" id="chkAppendMode" checked />
             <span>追加模式（保留已有数据并合并）</span>
           </label>
         </div>
-        <div id="parseStatus" class="parse-status hidden"></div>
+        <div id="parseStatus" class="parse-status hidden" style="margin:6px 10px;"></div>
       </section>
 
       <!-- Main Navigation Tabs -->
