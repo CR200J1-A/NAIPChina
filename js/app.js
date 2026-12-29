@@ -2342,12 +2342,46 @@ function resolveCycleAirportUrl(url, label = '') {
   return { url, label };
 }
 
+let procCyclesIndexPromise = null;
+function ensureProcCyclesIndex() {
+  if (!procCyclesIndexPromise) {
+    procCyclesIndexPromise = fetch('./data/procedures_cycles_index.json?v=20261229m', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+  return procCyclesIndexPromise;
+}
+
+async function applyActiveCycleProcedures(icao, cycle = getChartCycle()) {
+  const code = String(icao || '').toUpperCase();
+  if (!code || CYCLE_AIRPORT_OVERRIDES[code]) return false;
+  const idx = await ensureProcCyclesIndex();
+  if (!idx || !Array.isArray(idx.diffAirports) || !idx.diffAirports.includes(code)) return false;
+  const expectedCount = idx[cycle]?.[code];
+  if (expectedCount === 0) {
+    state.procedures = [];
+    return true;
+  }
+  if (expectedCount == null) return false;
+  const url = `./data/procedures_${cycle}/${code}.json?v=20261229m`;
+  try {
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) return false;
+    const procs = await resp.json();
+    if (Array.isArray(procs)) {
+      state.procedures = procs;
+      return true;
+    }
+  } catch { /* ignore */ }
+  return false;
+}
+
 async function loadAirportDataset(url, label = '') {
   try {
     const resolved = resolveCycleAirportUrl(url, label);
     url = resolved.url;
     label = resolved.label;
-    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229l`;
+    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229m`;
     const resp = await fetch(bustUrl, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
@@ -2361,6 +2395,7 @@ async function loadAirportDataset(url, label = '') {
     state.currentIcao = (data.icao || '').toUpperCase();
     state.currentAirportMeta = data;
     state.chartDirectory = state.baseChartDirectory;
+    await applyActiveCycleProcedures(state.currentIcao, getChartCycle());
     await applyActiveChartCycleDirectory(false);
 
     // Populate runway summary cards for HMT / official eAIP airports when no polygon geometry exists
@@ -3459,16 +3494,25 @@ function initChartDownloadCenterUi() {
     refreshDownloadUrls();
     const curIcao = (state.currentIcao || getCurrentAirportIcao() || '').toUpperCase();
     const cycleOverride = CYCLE_AIRPORT_OVERRIDES[curIcao]?.[targetCycle];
+    let procSwitched = false;
     if (cycleOverride) {
       await loadAirportDataset(cycleOverride.url, cycleOverride.label);
+      procSwitched = true;
     } else {
       await applyActiveChartCycleDirectory(true);
+      procSwitched = await applyActiveCycleProcedures(curIcao, targetCycle);
+      if (procSwitched) {
+        state.selectedProcIds.clear();
+        procLegDrawer.classList.add('hidden');
+        renderAll(false);
+      }
     }
     const count = (state.chartDirectory || []).length;
+    const procCount = (state.procedures || []).length;
     if (curLabel) {
-      curLabel.textContent = curIcao ? `当前机场：${curIcao} · ${targetCycle} 期（共 ${count} 张原版 PDF）` : '当前未选择机场';
+      curLabel.textContent = curIcao ? `当前机场：${curIcao} · ${targetCycle} 期（共 ${count} 张原版 PDF / ${procCount} 条程序）` : '当前未选择机场';
     }
-    const siteTag = cycleOverride ? ` — 已切换至 ${cycleOverride.label}` : '';
+    const siteTag = cycleOverride ? ` — 已切换至 ${cycleOverride.label}` : (procSwitched ? ` · 程序已切换为 ${targetCycle} 期（${procCount} 条）` : '');
     showStatus(`已切换至 NAIP ${targetCycle} 期航图（当前机场 ${count} 张）${siteTag}`);
   };
 
