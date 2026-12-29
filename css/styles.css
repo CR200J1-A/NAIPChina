@@ -720,12 +720,12 @@ html, body {
   letter-spacing: 0.2px;
   flex-shrink: 0;
 }
-.proc-sub-RNP-AR { background: #be123c !important; border: 1px solid #fda4af; }
-.proc-sub-RNP { background: #0284c7 !important; }
-.proc-sub-ILS, .proc-sub-ILS-DME, .proc-sub-GLS { background: #059669 !important; }
-.proc-sub-LOC, .proc-sub-LDA { background: #0d9488 !important; }
-.proc-sub-VOR-DME, .proc-sub-VOR { background: #d97706 !important; }
-.proc-sub-NDB-DME, .proc-sub-NDB { background: #64748b !important; }
+.proc-sub-RNP-AR { background: #be123c !important; border: 1px solid #fda4af; color: #000000 !important; }
+.proc-sub-RNP { background: #0284c7 !important; color: #000000 !important; }
+.proc-sub-ILS, .proc-sub-ILS-DME, .proc-sub-GLS { background: #059669 !important; color: #000000 !important; }
+.proc-sub-LOC, .proc-sub-LDA { background: #0d9488 !important; color: #000000 !important; }
+.proc-sub-VOR-DME, .proc-sub-VOR { background: #d97706 !important; color: #000000 !important; }
+.proc-sub-NDB-DME, .proc-sub-NDB { background: #94a3b8 !important; color: #000000 !important; }
 .proc-type-SID { background: rgba(2, 132, 199, 0.22); color: #38bdf8; }
 .proc-type-STAR { background: rgba(5, 150, 105, 0.22); color: #34d399; }
 .proc-type-IAP { background: rgba(225, 29, 72, 0.22); color: #fb7185; }
