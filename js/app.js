@@ -2347,7 +2347,7 @@ async function loadAirportDataset(url, label = '') {
     const resolved = resolveCycleAirportUrl(url, label);
     url = resolved.url;
     label = resolved.label;
-    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229k`;
+    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229l`;
     const resp = await fetch(bustUrl, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();

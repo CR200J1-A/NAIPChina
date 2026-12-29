@@ -3607,19 +3607,7 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
-        }
-      ]
-    },
-    {
-      "id": "0C-2::cont",
-      "runway": "",
-      "type": "IAP",
-      "name": "0C-2 续页",
-      "title": "0C-2 续页程序",
-      "chartNo": "0C-2",
-      "sourceFile": "ZBHH-0C-02.pdf",
-      "airport": "ZBHH",
-      "legs": [
+        },
         {
           "pathTerm": "TF",
           "arcCenter": "",
@@ -3648,9 +3636,7 @@
           "vpa": "",
           "navSpec": "RNAV1"
         }
-      ],
-      "isContinuation": true,
-      "iapSubType": "IAP"
+      ]
     },
     {
       "id": "0C-2::2::08_SID_ALGE5L",
@@ -4155,19 +4141,7 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
-        }
-      ]
-    },
-    {
-      "id": "0C-3::cont",
-      "runway": "",
-      "type": "IAP",
-      "name": "0C-3 续页",
-      "title": "0C-3 续页程序",
-      "chartNo": "0C-3",
-      "sourceFile": "ZBHH-0C-03.pdf",
-      "airport": "ZBHH",
-      "legs": [
+        },
         {
           "pathTerm": "TF",
           "arcCenter": "",
@@ -4182,9 +4156,7 @@
           "vpa": "",
           "navSpec": "RNAV1"
         }
-      ],
-      "isContinuation": true,
-      "iapSubType": "IAP"
+      ]
     },
     {
       "id": "0C-3::2::07_SID_DUMU9M",
@@ -5235,19 +5207,7 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
-        }
-      ]
-    },
-    {
-      "id": "0C-5::cont",
-      "runway": "",
-      "type": "IAP",
-      "name": "0C-5 续页",
-      "title": "0C-5 续页程序",
-      "chartNo": "0C-5",
-      "sourceFile": "ZBHH-0C-05.pdf",
-      "airport": "ZBHH",
-      "legs": [
+        },
         {
           "pathTerm": "TF",
           "arcCenter": "",
@@ -5276,9 +5236,7 @@
           "vpa": "",
           "navSpec": "RNAV1"
         }
-      ],
-      "isContinuation": true,
-      "iapSubType": "IAP"
+      ]
     },
     {
       "id": "0C-5::2::25_SID_ALGE4K",
@@ -6817,19 +6775,7 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
-        }
-      ]
-    },
-    {
-      "id": "0C-8::cont",
-      "runway": "",
-      "type": "IAP",
-      "name": "0C-8 续页",
-      "title": "0C-8 续页程序",
-      "chartNo": "0C-8",
-      "sourceFile": "ZBHH-0C-08.pdf",
-      "airport": "ZBHH",
-      "legs": [
+        },
         {
           "pathTerm": "TF",
           "arcCenter": "",
@@ -6900,9 +6846,7 @@
           "vpa": "",
           "navSpec": "RNAV1"
         }
-      ],
-      "isContinuation": true,
-      "iapSubType": "IAP"
+      ]
     },
     {
       "id": "0C-8::2::25/26_STAR_IGPE6D",
@@ -7351,19 +7295,7 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
-        }
-      ]
-    },
-    {
-      "id": "0C-9::cont",
-      "runway": "",
-      "type": "IAP",
-      "name": "0C-9 续页",
-      "title": "0C-9 续页程序",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
+        },
         {
           "pathTerm": "HM",
           "arcCenter": "",
@@ -7378,9 +7310,7 @@
           "vpa": "",
           "navSpec": "RNAV1"
         }
-      ],
-      "isContinuation": true,
-      "iapSubType": "IAP"
+      ]
     },
     {
       "id": "0C-9::2::25/26_STAR_等待（出航时间：1min）",
@@ -7423,390 +7353,6 @@
       ]
     },
     {
-      "id": "0C-9::3::07_IAP_HH824",
-      "runway": "07",
-      "type": "IAP",
-      "name": "HH824",
-      "title": "RWY07 进近过渡 HH824",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH824",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH602",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::4::07_IAP_HH821",
-      "runway": "07",
-      "type": "IAP",
-      "name": "HH821",
-      "title": "RWY07 进近过渡 HH821",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH821",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH602",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::5::07_IAP_RWY07 进近",
-      "runway": "07",
-      "type": "IAP",
-      "name": "RWY07 进近",
-      "title": "RWY07 进近",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH602",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH601",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1700",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNP1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH600",
-          "flyover": true,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "-3¡ã/15",
-          "navSpec": "RNP0.3"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::6::07_IAP_RWY07 复飞",
-      "runway": "07",
-      "type": "IAP",
-      "name": "RWY07 复飞",
-      "title": "RWY07 复飞",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "CF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH603",
-          "flyover": true,
-          "course": "071",
-          "turn": "",
-          "alt": "1160",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "DF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH604",
-          "flyover": false,
-          "course": "",
-          "turn": "R",
-          "alt": "1500",
-          "altUnit": "m",
-          "speed": "MAX205",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH824",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::7::08_IAP_HH824",
-      "runway": "08",
-      "type": "IAP",
-      "name": "HH824",
-      "title": "RWY08 进近过渡 HH824",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH824",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH802",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::8::08_IAP_HH821",
-      "runway": "08",
-      "type": "IAP",
-      "name": "HH821",
-      "title": "RWY08 进近过渡 HH821",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH821",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH802",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::9::08_IAP_RWY08 进近",
-      "runway": "08",
-      "type": "IAP",
-      "name": "RWY08 进近",
-      "title": "RWY08 进近",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH802",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH801",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1700",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNP1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH800",
-          "flyover": true,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "-3¡ã/15",
-          "navSpec": "RNP0.3"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::10::08_IAP_RWY08 复飞",
-      "runway": "08",
-      "type": "IAP",
-      "name": "RWY08 复飞",
-      "title": "RWY08 复飞",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "CF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH803",
-          "flyover": false,
-          "course": "071",
-          "turn": "",
-          "alt": "1500",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH804",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "MAX205",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH824",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
       "id": "0C-9::11::07/08_HOLD_等待（出航时间：1min）",
       "runway": "07/08",
       "type": "HOLD",
@@ -7829,406 +7375,22 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "arcCenter": "",
+          "arcRadiusNm": null,
+          "fix": "HH702",
+          "flyover": false,
+          "course": "",
+          "turn": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
         }
       ]
-    },
-    {
-      "id": "0C-9::12::25_IAP_HH914",
-      "runway": "25",
-      "type": "IAP",
-      "name": "HH914",
-      "title": "RWY25 进近过渡 HH914",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH914",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH702",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-9::13::25_IAP_HH915",
-      "runway": "25",
-      "type": "IAP",
-      "name": "HH915",
-      "title": "RWY25 进近过渡 HH915",
-      "chartNo": "0C-9",
-      "sourceFile": "ZBHH-0C-09.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH915",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2400",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::cont",
-      "runway": "",
-      "type": "IAP",
-      "name": "0C-10 续页",
-      "title": "0C-10 续页程序",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH702",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "isContinuation": true,
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::2::25_IAP_RWY25 进近",
-      "runway": "25",
-      "type": "IAP",
-      "name": "RWY25 进近",
-      "title": "RWY25 进近",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH702",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH701",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1700",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNP1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH700",
-          "flyover": true,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "-3¡ã/15",
-          "navSpec": "RNP0.3"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::3::25_IAP_RWY25 复飞",
-      "runway": "25",
-      "type": "IAP",
-      "name": "RWY25 复飞",
-      "title": "RWY25 复飞",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "CF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH703",
-          "flyover": true,
-          "course": "251",
-          "turn": "",
-          "alt": "1160",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "DF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH704",
-          "flyover": false,
-          "course": "",
-          "turn": "L",
-          "alt": "1500",
-          "altUnit": "m",
-          "speed": "MAX205",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH915",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2400",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::4::26_IAP_HH914",
-      "runway": "26",
-      "type": "IAP",
-      "name": "HH914",
-      "title": "RWY26 进近过渡 HH914",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH914",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH902",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::5::26_IAP_HH915",
-      "runway": "26",
-      "type": "IAP",
-      "name": "HH915",
-      "title": "RWY26 进近过渡 HH915",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH915",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2400",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH902",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2100",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::6::26_IAP_RWY26 进近",
-      "runway": "26",
-      "type": "IAP",
-      "name": "RWY26 进近",
-      "title": "RWY26 进近",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "IF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH902",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH901",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1700",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNP1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH900",
-          "flyover": true,
-          "course": "",
-          "turn": "",
-          "alt": "",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "-3¡ã/15",
-          "navSpec": "RNP0.3"
-        }
-      ],
-      "iapSubType": "IAP"
-    },
-    {
-      "id": "0C-10::7::26_IAP_RWY26 复飞",
-      "runway": "26",
-      "type": "IAP",
-      "name": "RWY26 复飞",
-      "title": "RWY26 复飞",
-      "chartNo": "0C-10",
-      "sourceFile": "ZBHH-0C-10.pdf",
-      "airport": "ZBHH",
-      "legs": [
-        {
-          "pathTerm": "CF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH903",
-          "flyover": false,
-          "course": "251",
-          "turn": "",
-          "alt": "1500",
-          "altUnit": "m",
-          "speed": "",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH904",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "1800",
-          "altUnit": "m",
-          "speed": "MAX205",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        },
-        {
-          "pathTerm": "TF",
-          "arcCenter": "",
-          "arcRadiusNm": null,
-          "fix": "HH915",
-          "flyover": false,
-          "course": "",
-          "turn": "",
-          "alt": "2400",
-          "altUnit": "m",
-          "speed": "MAX230",
-          "vpa": "",
-          "navSpec": "RNAV1"
-        }
-      ],
-      "iapSubType": "IAP"
     },
     {
       "id": "0C-10::8::25/26_HOLD_等待（出航时间：1min）",
@@ -8253,6 +7415,1056 @@
           "speed": "",
           "vpa": "",
           "navSpec": "RNAV1"
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::07::I07-Z",
+      "runway": "07",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME z RWY07",
+      "title": "RWY07 ILS/DME z 进近 (IPR 109.7)",
+      "chartNo": "ZBHH-5L-1",
+      "sourceFile": "ZBHH-5L-1.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1092,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH824",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH602",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH601",
+          "course": "071",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH600",
+          "course": "071",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH603",
+          "course": "071",
+          "alt": "1160",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "DF",
+          "fix": "HH604",
+          "turn": "R",
+          "alt": "1500",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH824",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::07::I07-Y",
+      "runway": "07",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME y RWY07",
+      "title": "RWY07 ILS/DME y 进近 (IPR 109.7)",
+      "chartNo": "ZBHH-5L-2",
+      "sourceFile": "ZBHH-5L-2.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1092,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH821",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH602",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH601",
+          "course": "071",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH600",
+          "course": "071",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH603",
+          "course": "071",
+          "alt": "1160",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "DF",
+          "fix": "HH604",
+          "turn": "R",
+          "alt": "1500",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH824",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::08::I08-Z",
+      "runway": "08",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME z RWY08",
+      "title": "RWY08 ILS/DME z 进近 (IBC 111.5)",
+      "chartNo": "ZBHH-5L-3",
+      "sourceFile": "ZBHH-5L-3.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1089,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH824",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH802",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH801",
+          "course": "071",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH800",
+          "course": "071",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH803",
+          "course": "071",
+          "alt": "1500",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH804",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH824",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::08::I08-Y",
+      "runway": "08",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME y RWY08",
+      "title": "RWY08 ILS/DME y 进近 (IBC 111.5)",
+      "chartNo": "ZBHH-5L-4",
+      "sourceFile": "ZBHH-5L-4.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1089,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH821",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH802",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH801",
+          "course": "071",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH800",
+          "course": "071",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH803",
+          "course": "071",
+          "alt": "1500",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH804",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH824",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::25::I25-Z",
+      "runway": "25",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME z RWY25",
+      "title": "RWY25 ILS/DME z 进近 (IXP 110.9)",
+      "chartNo": "ZBHH-5L-5",
+      "sourceFile": "ZBHH-5L-5.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1099,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH915",
+          "course": "",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH702",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH701",
+          "course": "251",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH700",
+          "course": "251",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH703",
+          "course": "251",
+          "alt": "1160",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "DF",
+          "fix": "HH704",
+          "turn": "L",
+          "alt": "1500",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH915",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::25::I25-Y",
+      "runway": "25",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME y RWY25",
+      "title": "RWY25 ILS/DME y 进近 (IXP 110.9)",
+      "chartNo": "ZBHH-5L-6",
+      "sourceFile": "ZBHH-5L-6.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1099,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH914",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH702",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH701",
+          "course": "251",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH700",
+          "course": "251",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH703",
+          "course": "251",
+          "alt": "1160",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "DF",
+          "fix": "HH704",
+          "turn": "L",
+          "alt": "1500",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH915",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::26::I26-Z",
+      "runway": "26",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME z RWY26",
+      "title": "RWY26 ILS/DME z 进近 (IYK 110.7)",
+      "chartNo": "ZBHH-5L-7",
+      "sourceFile": "ZBHH-5L-7.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1097,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH915",
+          "course": "",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH902",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH901",
+          "course": "251",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH900",
+          "course": "251",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH903",
+          "course": "251",
+          "alt": "1500",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH904",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH915",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::26::I26-Y",
+      "runway": "26",
+      "type": "IAP",
+      "subType": "ILS/DME",
+      "iapSubType": "ILS/DME",
+      "name": "ILS/DME y RWY26",
+      "title": "RWY26 ILS/DME y 进近 (IYK 110.7)",
+      "chartNo": "ZBHH-5L-8",
+      "sourceFile": "ZBHH-5L-8.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1097,
+        "dhM": 60
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH914",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH902",
+          "course": "",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH901",
+          "course": "251",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH900",
+          "course": "251",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "ILS/DME",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH903",
+          "course": "251",
+          "alt": "1500",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH904",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH915",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::07::R07",
+      "runway": "07",
+      "type": "IAP",
+      "subType": "RNP",
+      "iapSubType": "RNP",
+      "name": "RNP RWY07",
+      "title": "RWY07 RNP 进近",
+      "chartNo": "ZBHH-5P-1",
+      "sourceFile": "ZBHH-5P-1.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1132,
+        "dhM": 100
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH824",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH602",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH601",
+          "course": "071",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH600",
+          "course": "071",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH603",
+          "course": "071",
+          "alt": "1160",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "DF",
+          "fix": "HH604",
+          "turn": "R",
+          "alt": "1500",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH824",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::08::R08",
+      "runway": "08",
+      "type": "IAP",
+      "subType": "RNP",
+      "iapSubType": "RNP",
+      "name": "RNP RWY08",
+      "title": "RWY08 RNP 进近",
+      "chartNo": "ZBHH-5P-2",
+      "sourceFile": "ZBHH-5P-2.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1134,
+        "dhM": 105
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH824",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH802",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH801",
+          "course": "071",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH800",
+          "course": "071",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH803",
+          "course": "071",
+          "alt": "1500",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH804",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH824",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::25::R25",
+      "runway": "25",
+      "type": "IAP",
+      "subType": "RNP",
+      "iapSubType": "RNP",
+      "name": "RNP RWY25",
+      "title": "RWY25 RNP 进近",
+      "chartNo": "ZBHH-5P-3",
+      "sourceFile": "ZBHH-5P-3.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1154,
+        "dhM": 115
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH915",
+          "course": "",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH702",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH701",
+          "course": "251",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH700",
+          "course": "251",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH703",
+          "course": "251",
+          "alt": "1160",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "DF",
+          "fix": "HH704",
+          "turn": "L",
+          "alt": "1500",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH915",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
+        }
+      ]
+    },
+    {
+      "id": "NAIP2613::ZBHH::IAP::26::R26",
+      "runway": "26",
+      "type": "IAP",
+      "subType": "RNP",
+      "iapSubType": "RNP",
+      "name": "RNP RWY26",
+      "title": "RWY26 RNP 进近",
+      "chartNo": "ZBHH-5P-4",
+      "sourceFile": "ZBHH-5P-4.pdf (NAIP 2613)",
+      "airport": "ZBHH",
+      "minima": {
+        "kind": "DA",
+        "daM": 1152,
+        "dhM": 115
+      },
+      "legs": [
+        {
+          "pathTerm": "IF",
+          "fix": "HH915",
+          "course": "",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH902",
+          "course": "",
+          "alt": "2100",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "",
+          "navSpec": "RNAV1"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH901",
+          "course": "251",
+          "alt": "1700",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH"
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH900",
+          "course": "251",
+          "alt": "MAP",
+          "altUnit": "m",
+          "speed": "",
+          "vpa": "3.0",
+          "navSpec": "RNP APCH",
+          "mapt": true
+        },
+        {
+          "pathTerm": "CF",
+          "fix": "HH903",
+          "course": "251",
+          "alt": "1500",
+          "altUnit": "m",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH904",
+          "alt": "1800",
+          "altUnit": "m",
+          "speed": "205",
+          "navSpec": "RNAV1",
+          "missed": true
+        },
+        {
+          "pathTerm": "TF",
+          "fix": "HH915",
+          "alt": "2400",
+          "altUnit": "m",
+          "speed": "230",
+          "navSpec": "RNAV1",
+          "missed": true
         }
       ]
     }
