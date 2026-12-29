@@ -335,6 +335,14 @@ export async function fetchChartPdfBytes(urlOrMeta) {
     url = urlOrMeta.url || `/api/chart?icao=${encodeURIComponent(icao)}&file=${encodeURIComponent(file)}&cycle=${encodeURIComponent(cycle)}`;
   }
 
+  // 0. Direct static chart URL (e.g. ./charts/ZBBB_VIRTUAL/ZBBB-5V-1.pdf)
+  if (url && /^\.?\/charts\//i.test(url)) {
+    const resp = await fetch(url);
+    if (resp.ok) {
+      return new Uint8Array(await resp.arrayBuffer());
+    }
+  }
+
   // 1. On Android Capacitor App, try user's local storage folder first; if not configured or missing, fall back to Hugging Face cloud!
   const plugin = getAndroidPlugin();
   if (plugin && file) {

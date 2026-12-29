@@ -3532,5 +3532,19 @@
     "totalStands": 6,
     "totalCharts": 22,
     "naipCalibrated": "NAIP 2026-06.V1 (per-runway split)"
+  },
+  {
+    "icao": "ZBBB",
+    "name": "北京/西郊 (虚拟)",
+    "airportName": "北京/西郊 (虚拟程序)",
+    "file": "./data/airports/ZBBB.json",
+    "url": "./data/airports/ZBBB.json",
+    "lat": 39.9586,
+    "lon": 116.2568,
+    "waypointCount": 32,
+    "standCount": 0,
+    "runwayCount": 1,
+    "procCount": 28,
+    "isVirtual": true
   }
 ]

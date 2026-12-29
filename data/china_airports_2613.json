@@ -6329,6 +6329,20 @@
       "international": true,
       "milOps": "CIV",
       "isHmt": true
+    },
+    {
+      "icao": "ZBBB",
+      "iata": "",
+      "name": "北京/西郊 (虚拟)",
+      "region": "华北地区 (虚拟)",
+      "lat": 39.9586,
+      "lon": 116.2568,
+      "elevM": 51,
+      "elevFt": "167ft",
+      "maxRunwayM": 2500,
+      "magVar": -8,
+      "fir": "ZBPE",
+      "isVirtual": true
     }
   ],
   "jointMilitaryCount": 78,
