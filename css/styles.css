@@ -815,7 +815,7 @@ html, body {
   z-index: 2700;
 }
 .profile-zoom-btn {
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 5px;
   border: 1px solid #475569;
   background: #1e293b;
@@ -823,8 +823,16 @@ html, body {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .profile-zoom-btn:hover { border-color: #38bdf8; color: #fff; }
+.ndp-profile-float .approach-profile-meta {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 @media (max-width: 900px) {
   .ndp-profile-float {
     left: 10px;

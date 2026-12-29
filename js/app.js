@@ -914,10 +914,34 @@ function buildApproachProfileSvg(proc) {
   const tanVpa = Math.tan((nominalVpa * Math.PI) / 180);
   const gpPct = (tanVpa * 100).toFixed(2);
 
-  // Fill nominal altitude for plotting when MAPt / threshold lacks numeric altitude
+  // Compute realistic monotonically descending plot altitudes (NEVER project unconstrained transition fixes UP onto a 3° glidepath!)
   for (const p of rawPts) {
     p.gpAltM = baseElevM + tchM + p.distRemNm * 1852 * tanVpa;
-    p.plotAltM = p.alt.refM !== null ? p.alt.refM : p.gpAltM;
+    p.plotAltM = p.alt.refM !== null ? p.alt.refM : null;
+  }
+  for (let i = 0; i < rawPts.length; i++) {
+    if (rawPts[i].plotAltM !== null) continue;
+    // Find nearest previous and next points with explicit altitude
+    let prevIdx = -1;
+    for (let j = i - 1; j >= 0; j--) if (rawPts[j].plotAltM !== null) { prevIdx = j; break; }
+    let nextIdx = -1;
+    for (let j = i + 1; j < rawPts.length; j++) if (rawPts[j].plotAltM !== null) { nextIdx = j; break; }
+
+    if (prevIdx !== -1 && nextIdx !== -1) {
+      const a = rawPts[prevIdx];
+      const b = rawPts[nextIdx];
+      const span = Math.max(0.001, a.distRemNm - b.distRemNm);
+      const frac = Math.min(1, Math.max(0, (a.distRemNm - rawPts[i].distRemNm) / span));
+      rawPts[i].plotAltM = a.plotAltM + (b.plotAltM - a.plotAltM) * frac;
+    } else if (nextIdx !== -1) {
+      // Leading unconstrained point: hold flat at next constrained altitude (never climb!)
+      rawPts[i].plotAltM = rawPts[nextIdx].plotAltM;
+    } else if (prevIdx !== -1) {
+      // Trailing unconstrained point (e.g. MAPt before threshold)
+      rawPts[i].plotAltM = Math.min(rawPts[prevIdx].plotAltM, Math.max(baseElevM, rawPts[i].gpAltM));
+    } else {
+      rawPts[i].plotAltM = Math.max(baseElevM, rawPts[i].gpAltM);
+    }
   }
 
   // Y scale bounds
@@ -970,17 +994,24 @@ function buildApproachProfileSvg(proc) {
     <rect x="${(thrX - 10).toFixed(1)}" y="${(groundY - 2).toFixed(1)}" width="14" height="4" fill="#e2e8f0" rx="1"/>
   `;
 
-  // Theoretical glidepath slope line (clipped to yMax)
-  const maxGpDist = Math.min(totalNm, (yMax - baseElevM - tchM) / (1852 * tanVpa));
+  // Theoretical glidepath slope line: ONLY draw from FAF / final approach segment (never stretch backward 40 NM!)
+  let fafDistNm = Math.min(totalNm, 10);
+  for (let i = rawPts.length - 2; i >= 0; i--) {
+    if (rawPts[i].alt.refM !== null && rawPts[i].distRemNm >= 1.5 && rawPts[i].distRemNm <= 12) {
+      fafDistNm = rawPts[i].distRemNm;
+      break;
+    }
+  }
+  const maxGpDist = Math.min(fafDistNm, (yMax - baseElevM - tchM) / (1852 * tanVpa));
   const gpX1 = xOf(maxGpDist);
   const gpY1 = yOf(baseElevM + tchM + maxGpDist * 1852 * tanVpa);
   const gpX2 = xOf(0);
   const gpY2 = yOf(baseElevM + tchM);
   const gpAreaHtml = `
     <polygon points="${gpX1.toFixed(1)},${groundY.toFixed(1)} ${gpX1.toFixed(1)},${gpY1.toFixed(1)} ${gpX2.toFixed(1)},${gpY2.toFixed(1)} ${gpX2.toFixed(1)},${groundY.toFixed(1)}"
-      fill="rgba(225,29,72,0.10)"/>
+      fill="rgba(225,29,72,0.12)"/>
     <line x1="${gpX1.toFixed(1)}" y1="${gpY1.toFixed(1)}" x2="${gpX2.toFixed(1)}" y2="${gpY2.toFixed(1)}"
-      stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4 3"/>
+      stroke="#fb7185" stroke-width="1.6" stroke-dasharray="5 3"/>
   `;
 
   // Actual procedure descent polyline connecting constrained points
@@ -1078,14 +1109,15 @@ function buildApproachProfileSvg(proc) {
   const daY = yOf(Math.min(yMax, Math.max(yMin, minimaAltM)));
   const daDistNm = Math.min(totalNm, Math.max(0.1, (minimaAltM - baseElevM - tchM) / (1852 * tanVpa)));
   const daX = xOf(daDistNm);
+  const daLineStartX = xOf(Math.min(totalNm, Math.max(maxGpDist, daDistNm + 4)));
   const daLineHtml = `
-    <line x1="${pad.l}" y1="${daY.toFixed(1)}" x2="${thrX.toFixed(1)}" y2="${daY.toFixed(1)}"
-      stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.9"/>
+    <line x1="${daLineStartX.toFixed(1)}" y1="${daY.toFixed(1)}" x2="${thrX.toFixed(1)}" y2="${daY.toFixed(1)}"
+      stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3" opacity="0.95"/>
     <line x1="${daX.toFixed(1)}" y1="${daY.toFixed(1)}" x2="${daX.toFixed(1)}" y2="${groundY.toFixed(1)}"
-      stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.65"/>
-    <polygon points="${daX.toFixed(1)},${(daY - 3.5).toFixed(1)} ${(daX + 3.5).toFixed(1)},${daY.toFixed(1)} ${daX.toFixed(1)},${(daY + 3.5).toFixed(1)} ${(daX - 3.5).toFixed(1)},${daY.toFixed(1)}"
-      fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/>
-    <text x="${(pad.l + 6).toFixed(1)}" y="${Math.max(pad.t + 12, daY - 5).toFixed(1)}"
+      stroke="#f59e0b" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>
+    <polygon points="${daX.toFixed(1)},${(daY - 4).toFixed(1)} ${(daX + 4).toFixed(1)},${daY.toFixed(1)} ${daX.toFixed(1)},${(daY + 4).toFixed(1)} ${(daX - 4).toFixed(1)},${daY.toFixed(1)}"
+      fill="#f59e0b" stroke="#0f172a" stroke-width="0.9"/>
+    <text x="${(thrX - 6).toFixed(1)}" y="${Math.max(pad.t + 12, daY - 6).toFixed(1)}" text-anchor="end"
       fill="#fbbf24" font-size="11" font-family="monospace" font-weight="700">${minimaIsRef ? '参考' : ''}${minimaKind} ${Math.round(minimaAltM)}m/${daFt}ft (${minimaKind === 'DA' ? 'DH' : 'MDH'} ${Math.round(minimaHgtM)}m/${dhFt}ft)</text>
   `;
 
