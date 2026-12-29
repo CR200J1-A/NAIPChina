@@ -2326,7 +2326,7 @@ async function applyActiveChartCycleDirectory(shouldRender = true) {
 
 async function loadAirportDataset(url, label = '') {
   try {
-    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229f`;
+    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229g`;
     const resp = await fetch(bustUrl, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
