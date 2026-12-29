@@ -2324,9 +2324,30 @@ async function applyActiveChartCycleDirectory(shouldRender = true) {
   }
 }
 
+// Airports whose physical aerodrome changed between AIRAC cycles (e.g. ZBHH: 2606 白塔 -> 2613 盛乐)
+const CYCLE_AIRPORT_OVERRIDES = {
+  ZBHH: {
+    '2606': { url: './data/airports/ZBHH.json', label: 'ZBHH 呼和浩特/白塔 (2606)' },
+    '2613': { url: './data/airports/ZBHH_2613.json', label: 'ZBHH 呼和浩特/盛乐 (2613)' },
+  },
+};
+
+function resolveCycleAirportUrl(url, label = '') {
+  const m = String(url || '').match(/airports\/([A-Z]{4})(?:_\d{4})?\.json/i);
+  if (!m) return { url, label };
+  const icao = m[1].toUpperCase();
+  const cycle = getChartCycle();
+  const ov = CYCLE_AIRPORT_OVERRIDES[icao]?.[cycle];
+  if (ov) return { url: ov.url, label: ov.label };
+  return { url, label };
+}
+
 async function loadAirportDataset(url, label = '') {
   try {
-    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229j`;
+    const resolved = resolveCycleAirportUrl(url, label);
+    url = resolved.url;
+    label = resolved.label;
+    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229k`;
     const resp = await fetch(bustUrl, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
@@ -3436,13 +3457,19 @@ function initChartDownloadCenterUi() {
   const switchCycle = async (targetCycle) => {
     setChartCycle(targetCycle);
     refreshDownloadUrls();
-    await applyActiveChartCycleDirectory(true);
-    const curIcao = getCurrentAirportIcao();
+    const curIcao = (state.currentIcao || getCurrentAirportIcao() || '').toUpperCase();
+    const cycleOverride = CYCLE_AIRPORT_OVERRIDES[curIcao]?.[targetCycle];
+    if (cycleOverride) {
+      await loadAirportDataset(cycleOverride.url, cycleOverride.label);
+    } else {
+      await applyActiveChartCycleDirectory(true);
+    }
     const count = (state.chartDirectory || []).length;
     if (curLabel) {
       curLabel.textContent = curIcao ? `当前机场：${curIcao} · ${targetCycle} 期（共 ${count} 张原版 PDF）` : '当前未选择机场';
     }
-    showStatus(`已切换至 NAIP ${targetCycle} 期航图（当前机场 ${count} 张）`);
+    const siteTag = cycleOverride ? ` — 已切换至 ${cycleOverride.label}` : '';
+    showStatus(`已切换至 NAIP ${targetCycle} 期航图（当前机场 ${count} 张）${siteTag}`);
   };
 
   if (btnCycle2613) btnCycle2613.addEventListener('click', () => switchCycle('2613'));
