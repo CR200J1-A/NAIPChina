@@ -619,6 +619,27 @@ function getFilteredProcedures() {
   });
 }
 
+function formatIapDisplayName(p) {
+  const raw = String(p.name || '').trim();
+  const sub = String(p.subType || 'IAP').trim();
+  const rwy = String(p.runway || '').split('/')[0].trim();
+
+  // Already readable full name like "ILS/DME z RWY24", "RNP ILS/DME y RWY24", "NDB/DME RWY06"
+  if (/RWY\d{2}/i.test(raw)) return raw;
+
+  // Extract optional transition in parentheses e.g. "(JU205)"
+  const transMatch = raw.match(/\(([^)]+)\)/);
+  const trans = transMatch ? ` (${transMatch[1].trim()})` : '';
+
+  // Extract core code e.g. "I01-Y", "R23-Z", "R06", "D10", "Q24"
+  const core = raw.replace(/\([^)]*\)/g, '').trim().split(/\s+/)[0] || '';
+  const suffixMatch = core.match(/-([A-Z])$/i);
+  const suffix = suffixMatch ? ` ${suffixMatch[1].toLowerCase()}` : '';
+
+  const rwyPart = rwy ? ` RWY${rwy}` : '';
+  return `${sub}${suffix}${rwyPart}${trans}`;
+}
+
 function getProcDisplayTag(p) {
   return p.type === 'IAP' && p.subType ? p.subType : p.type;
 }
@@ -645,12 +666,15 @@ function renderProcedureList() {
     const fixChain = p.legs.map((l) => l.fix).filter(Boolean).join(' → ');
     const tagText = getProcDisplayTag(p);
     const tagCls = getProcTagClass(p);
+    const displayName = p.type === 'IAP'
+      ? formatIapDisplayName(p)
+      : `${p.runway ? `RWY${p.runway} ` : ''}${p.name}`;
     row.innerHTML = `
       <input type="checkbox" ${checked ? 'checked' : ''} />
       <div class="proc-info">
         <div class="proc-title-line">
           <span class="proc-type-tag ${tagCls}">${tagText}</span>
-          <span>${p.runway ? `RWY${p.runway}` : ''} ${p.name}</span>
+          <span>${displayName}</span>
         </div>
         <div class="proc-meta" title="${fixChain}">${fixChain || p.title} (${p.chartNo})</div>
       </div>
@@ -667,6 +691,8 @@ function renderProcedureList() {
         state.selectedProcIds.delete(p.id);
         if (state.focusedProcId === p.id) {
           procLegDrawer.classList.add('hidden');
+          const floatEl = document.getElementById('ndpProfileFloat');
+          if (floatEl) { floatEl.classList.add('hidden'); floatEl.classList.remove('zoomed'); }
         }
       }
       row.classList.toggle('active', chk.checked);
@@ -906,10 +932,10 @@ function buildApproachProfileSvg(proc) {
   const yMax = Math.ceil((rawMax + 180) / 200) * 200;
   const ySpan = Math.max(yMax - yMin, 300);
 
-  // SVG dimensions
-  const W = 400;
-  const H = 178;
-  const pad = { l: 42, r: 16, t: 22, b: 34 };
+  // SVG dimensions (large, sharp canvas for clear viewing)
+  const W = 720;
+  const H = 265;
+  const pad = { l: 52, r: 24, t: 28, b: 44 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
@@ -924,7 +950,7 @@ function buildApproachProfileSvg(proc) {
     const val = yMin + (ySpan * i) / yGridCount;
     const y = yOf(val);
     gridHtml += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
-    gridHtml += `<text x="${pad.l - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace">${Math.round(val)}</text>`;
+    gridHtml += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#cbd5e1" font-size="11" font-family="monospace">${Math.round(val)}</text>`;
   }
 
   // Distance ticks (bottom axis)
@@ -933,7 +959,7 @@ function buildApproachProfileSvg(proc) {
     const dRem = (totalNm * i) / xTicks;
     const x = xOf(dRem);
     gridHtml += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(148,163,184,0.10)" stroke-width="1"/>`;
-    gridHtml += `<text x="${x.toFixed(1)}" y="${H - pad.b + 12}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">${dRem.toFixed(1)}</text>`;
+    gridHtml += `<text x="${x.toFixed(1)}" y="${H - pad.b + 15}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="monospace">${dRem.toFixed(1)}</text>`;
   }
 
   // Ground / Runway baseline
@@ -978,7 +1004,7 @@ function buildApproachProfileSvg(proc) {
     if (deg < 0.5 || deg > 8) continue;
     const mx = (xOf(a.distRemNm) + xOf(b.distRemNm)) / 2;
     const my = (yOf(a.plotAltM) + yOf(b.plotAltM)) / 2 - 5;
-    segLabelsHtml += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="#fda4af" font-size="8" font-family="monospace">${deg.toFixed(1)}°</text>`;
+    segLabelsHtml += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="#fda4af" font-size="10.5" font-family="monospace" font-weight="600">${deg.toFixed(1)}°</text>`;
   }
 
   // Waypoint markers, constraint bars, and non-overlapping labels
@@ -1007,15 +1033,15 @@ function buildApproachProfileSvg(proc) {
     const isEdge = idx === 0 || idx === rawPts.length - 1;
     const anchor = idx === 0 ? 'start' : idx === rawPts.length - 1 ? 'end' : 'middle';
     const closePrev = !isEdge && x - lastLabelX < 40;
-    const altLabelY = closePrev ? Math.max(pad.t + 8, y - 18) : Math.max(pad.t + 8, y - 9);
-    const fixLabelY = closePrev ? H - 3 : H - 12;
+    const altLabelY = closePrev ? Math.max(pad.t + 11, y - 24) : Math.max(pad.t + 11, y - 11);
+    const fixLabelY = closePrev ? H - 4 : H - 15;
     lastLabelX = x;
 
     const altTxt = p.isThr ? `${Math.round(aptElevM)}m` : p.alt.text || '';
     if (altTxt) {
-      ptsHtml += `<text x="${x.toFixed(1)}" y="${altLabelY.toFixed(1)}" text-anchor="${anchor}" fill="#f8fafc" font-size="8.2" font-family="monospace" font-weight="600">${altTxt}</text>`;
+      ptsHtml += `<text x="${x.toFixed(1)}" y="${altLabelY.toFixed(1)}" text-anchor="${anchor}" fill="#f8fafc" font-size="11" font-family="monospace" font-weight="700">${altTxt}</text>`;
     }
-    ptsHtml += `<text x="${x.toFixed(1)}" y="${fixLabelY.toFixed(1)}" text-anchor="${anchor}" fill="${p.isThr ? '#38bdf8' : '#cbd5e1'}" font-size="8" font-family="monospace">${p.id}</text>`;
+    ptsHtml += `<text x="${x.toFixed(1)}" y="${fixLabelY.toFixed(1)}" text-anchor="${anchor}" fill="${p.isThr ? '#38bdf8' : '#e2e8f0'}" font-size="11" font-family="monospace" font-weight="600">${p.id}</text>`;
   });
 
   // Decision Height / Minimum Descent Altitude (DA/DH or MDA/MDH) reference line
@@ -1059,16 +1085,20 @@ function buildApproachProfileSvg(proc) {
       stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.65"/>
     <polygon points="${daX.toFixed(1)},${(daY - 3.5).toFixed(1)} ${(daX + 3.5).toFixed(1)},${daY.toFixed(1)} ${daX.toFixed(1)},${(daY + 3.5).toFixed(1)} ${(daX - 3.5).toFixed(1)},${daY.toFixed(1)}"
       fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/>
-    <text x="${(pad.l + 4).toFixed(1)}" y="${Math.max(pad.t + 9, daY - 3.5).toFixed(1)}"
-      fill="#fbbf24" font-size="8" font-family="monospace" font-weight="700">${minimaIsRef ? '参考' : ''}${minimaKind} ${Math.round(minimaAltM)}m/${daFt}ft (${minimaKind === 'DA' ? 'DH' : 'MDH'} ${Math.round(minimaHgtM)}m/${dhFt}ft)</text>
+    <text x="${(pad.l + 6).toFixed(1)}" y="${Math.max(pad.t + 12, daY - 5).toFixed(1)}"
+      fill="#fbbf24" font-size="11" font-family="monospace" font-weight="700">${minimaIsRef ? '参考' : ''}${minimaKind} ${Math.round(minimaAltM)}m/${daFt}ft (${minimaKind === 'DA' ? 'DH' : 'MDH'} ${Math.round(minimaHgtM)}m/${dhFt}ft)</text>
   `;
 
   const angleLabel = hasExplicitVpa ? `VPA ${nominalVpa.toFixed(1)}° (${gpPct}%)` : `参考坡度 ${nominalVpa.toFixed(1)}° (${gpPct}%)`;
   return `
     <div class="approach-profile-box">
       <div class="approach-profile-header">
-        <span>进近下降坡面</span>
-        <span class="approach-profile-meta">${angleLabel} · ${daLabelShort} · 全程 ${totalNm.toFixed(1)} NM · 跑道标高 ${Math.round(aptElevM)} m</span>
+        <span>进近下降坡面 · ${formatIapDisplayName(proc)}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="approach-profile-meta">${angleLabel} · ${daLabelShort} · 全程 ${totalNm.toFixed(1)} NM · 标高 ${Math.round(aptElevM)} m</span>
+          <button type="button" class="profile-zoom-btn" data-action="zoom-profile">放大</button>
+          <button type="button" class="profile-zoom-btn" data-action="close-profile">×</button>
+        </div>
       </div>
       <svg viewBox="0 0 ${W} ${H}" class="approach-profile-svg" preserveAspectRatio="xMidYMid meet">
         ${gridHtml}
@@ -1078,19 +1108,52 @@ function buildApproachProfileSvg(proc) {
         ${groundHtml}
         ${segLabelsHtml}
         ${ptsHtml}
-        <text x="${pad.l}" y="12" fill="#94a3b8" font-size="8.5" font-family="monospace">高度 (m)</text>
-        <text x="${W - pad.r}" y="12" text-anchor="end" fill="#fda4af" font-size="8.5" font-family="monospace">${hasExplicitVpa ? `GP ${nominalVpa.toFixed(1)}°` : `Ref ${nominalVpa.toFixed(1)}°`}</text>
+        <text x="${pad.l}" y="16" fill="#cbd5e1" font-size="11" font-family="monospace">高度 (m)</text>
+        <text x="${W - pad.r}" y="16" text-anchor="end" fill="#fda4af" font-size="11" font-family="monospace" font-weight="700">${hasExplicitVpa ? `GP ${nominalVpa.toFixed(1)}°` : `Ref ${nominalVpa.toFixed(1)}°`}</text>
       </svg>
     </div>
   `;
 }
 
+function getOrCreateProfileFloat() {
+  let el = document.getElementById('ndpProfileFloat');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ndpProfileFloat';
+    el.className = 'ndp-profile-float hidden';
+    document.body.appendChild(el);
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'close-profile') {
+        el.classList.add('hidden');
+        el.classList.remove('zoomed');
+      } else if (btn.dataset.action === 'zoom-profile') {
+        const zoomed = el.classList.toggle('zoomed');
+        btn.textContent = zoomed ? '还原' : '放大';
+      }
+    });
+  }
+  return el;
+}
+
 function showProcLegDrawer(proc) {
-  const subLabel = proc.type === 'IAP' && proc.subType ? ` [${proc.subType}]` : '';
-  legDrawerTitle.textContent = `${proc.title}${subLabel} (${proc.chartNo})`;
+  const displayTitle = proc.type === 'IAP'
+    ? `${formatIapDisplayName(proc)} (${proc.chartNo})`
+    : `${proc.title} (${proc.chartNo})`;
+  legDrawerTitle.textContent = displayTitle;
   const hasVpa = proc.legs.some((l) => Boolean(l.vpa));
   const profileHtml = proc.type === 'IAP' ? buildApproachProfileSvg(proc) : '';
-  procLegDrawer.classList.toggle('has-profile', Boolean(profileHtml));
+  procLegDrawer.classList.toggle('has-profile', false);
+
+  const floatEl = getOrCreateProfileFloat();
+  if (profileHtml) {
+    floatEl.innerHTML = profileHtml;
+    floatEl.classList.remove('hidden');
+  } else {
+    floatEl.classList.add('hidden');
+    floatEl.classList.remove('zoomed');
+  }
 
   const rows = proc.legs
     .map((l, i) => {
@@ -1112,7 +1175,6 @@ function showProcLegDrawer(proc) {
     .join('');
 
   legDrawerBody.innerHTML = `
-    ${profileHtml}
     <table class="leg-table">
       <thead>
         <tr><th>#</th><th>航径</th><th>定位点</th><th>航向</th><th>转弯</th><th>高度限制</th><th>速度</th>${hasVpa ? '<th>坡角</th>' : ''}</tr>
