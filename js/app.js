@@ -2268,7 +2268,7 @@ let charts2613IndexPromise = null;
 async function ensureCharts2613Index() {
   if (charts2613Index) return charts2613Index;
   if (!charts2613IndexPromise) {
-    charts2613IndexPromise = fetch('./data/charts_2613_index.json')
+    charts2613IndexPromise = fetch('./data/charts_2613_index.json?v=20261229b', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         charts2613Index = j;
