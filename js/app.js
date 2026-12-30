@@ -2345,7 +2345,7 @@ function resolveCycleAirportUrl(url, label = '') {
 let procCyclesIndexPromise = null;
 function ensureProcCyclesIndex() {
   if (!procCyclesIndexPromise) {
-    procCyclesIndexPromise = fetch('./data/procedures_cycles_index.json?v=20261229p', { cache: 'no-store' })
+    procCyclesIndexPromise = fetch('./data/procedures_cycles_index.json?v=20261229q', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
   }
@@ -2363,7 +2363,7 @@ async function applyActiveCycleProcedures(icao, cycle = getChartCycle()) {
     return true;
   }
   if (expectedCount == null) return false;
-  const url = `./data/procedures_${cycle}/${code}.json?v=20261229p`;
+  const url = `./data/procedures_${cycle}/${code}.json?v=20261229q`;
   try {
     const resp = await fetch(url, { cache: 'no-store' });
     if (!resp.ok) return false;
@@ -2381,7 +2381,7 @@ async function loadAirportDataset(url, label = '') {
     const resolved = resolveCycleAirportUrl(url, label);
     url = resolved.url;
     label = resolved.label;
-    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229p`;
+    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}v=20261229q`;
     const resp = await fetch(bustUrl, { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
