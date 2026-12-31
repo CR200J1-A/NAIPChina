@@ -3563,17 +3563,18 @@
   },
   {
     "icao": "ZLYC",
-    "name": "西安/窑村 (虚拟)",
-    "airportName": "西安/临潼窑村 (虚拟)",
+    "name": "西安/临潼窑村 (轰炸机基地·虚拟)",
+    "airportName": "西安/临潼窑村 (轰炸机基地·虚拟)",
     "file": "./data/airports/ZLYC.json",
     "url": "./data/airports/ZLYC.json",
     "lat": 34.376684,
     "lon": 109.1202143,
-    "waypointCount": 45,
+    "waypointCount": 44,
     "standCount": 0,
     "runwayCount": 1,
     "procCount": 34,
-    "isVirtual": true
+    "isVirtual": true,
+    "chartCount": 12
   },
   {
     "icao": "ZLHY",
@@ -3583,11 +3584,12 @@
     "url": "./data/airports/ZLHY.json",
     "lat": 34.1530465,
     "lon": 108.5992098,
-    "waypointCount": 43,
+    "waypointCount": 47,
     "standCount": 0,
     "runwayCount": 1,
     "procCount": 34,
-    "isVirtual": true
+    "isVirtual": true,
+    "chartCount": 12
   },
   {
     "icao": "ZLYM",
@@ -3597,10 +3599,11 @@
     "url": "./data/airports/ZLYM.json",
     "lat": 34.6433765,
     "lon": 109.2405366,
-    "waypointCount": 52,
+    "waypointCount": 54,
     "standCount": 0,
     "runwayCount": 2,
     "procCount": 68,
-    "isVirtual": true
+    "isVirtual": true,
+    "chartCount": 24
   }
 ]
