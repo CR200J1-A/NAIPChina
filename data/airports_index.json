@@ -3545,7 +3545,13 @@
     "standCount": 0,
     "runwayCount": 1,
     "procCount": 28,
-    "isVirtual": true
+    "isVirtual": true,
+    "label": "ZBBB 北京/西郊 (虚拟程序)",
+    "totalWaypoints": 32,
+    "totalProcedures": 28,
+    "totalRunways": 1,
+    "totalStands": 0,
+    "totalCharts": 0
   },
   {
     "icao": "ZBNJ",
@@ -3559,7 +3565,13 @@
     "standCount": 0,
     "runwayCount": 1,
     "procCount": 29,
-    "isVirtual": true
+    "isVirtual": true,
+    "label": "ZBNJ 北京/南郊 (虚拟程序)",
+    "totalWaypoints": 33,
+    "totalProcedures": 29,
+    "totalRunways": 1,
+    "totalStands": 0,
+    "totalCharts": 0
   },
   {
     "icao": "ZLYC",
@@ -3574,7 +3586,13 @@
     "runwayCount": 1,
     "procCount": 34,
     "isVirtual": true,
-    "chartCount": 12
+    "chartCount": 12,
+    "label": "ZLYC 西安/临潼窑村 (轰炸机基地·虚拟)",
+    "totalWaypoints": 44,
+    "totalProcedures": 34,
+    "totalRunways": 1,
+    "totalStands": 0,
+    "totalCharts": 12
   },
   {
     "icao": "ZLHY",
@@ -3589,7 +3607,13 @@
     "runwayCount": 1,
     "procCount": 34,
     "isVirtual": true,
-    "chartCount": 12
+    "chartCount": 12,
+    "label": "ZLHY 西安/户县鄠邑 (军用·虚拟)",
+    "totalWaypoints": 47,
+    "totalProcedures": 34,
+    "totalRunways": 1,
+    "totalStands": 0,
+    "totalCharts": 12
   },
   {
     "icao": "ZLYM",
@@ -3604,6 +3628,12 @@
     "runwayCount": 2,
     "procCount": 68,
     "isVirtual": true,
-    "chartCount": 24
+    "chartCount": 24,
+    "label": "ZLYM 西安/阎良试飞院 (双跑道·虚拟)",
+    "totalWaypoints": 54,
+    "totalProcedures": 68,
+    "totalRunways": 2,
+    "totalStands": 0,
+    "totalCharts": 24
   }
 ]

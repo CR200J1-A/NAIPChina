@@ -3583,7 +3583,7 @@
       "group": "离场图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-3V-1.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-3V-1.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-3V-1.pdf?v=20270101"
     },
     {
       "name": "ZLYC-3V-2 · RWY23 标准仪表离场图 (虚拟)",
@@ -3592,7 +3592,7 @@
       "group": "离场图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-3V-2.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-3V-2.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-3V-2.pdf?v=20270101"
     },
     {
       "name": "ZLYC-4V-1 · RWY05 标准仪表进场图 (虚拟)",
@@ -3601,7 +3601,7 @@
       "group": "进场图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-4V-1.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-4V-1.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-4V-1.pdf?v=20270101"
     },
     {
       "name": "ZLYC-4V-2 · RWY23 标准仪表进场图 (虚拟)",
@@ -3610,7 +3610,7 @@
       "group": "进场图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-4V-2.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-4V-2.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-4V-2.pdf?v=20270101"
     },
     {
       "name": "ZLYC-5V-1 · RWY05 ILS/DME 仪表进近图 (虚拟)",
@@ -3619,7 +3619,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-5V-1.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-5V-1.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-5V-1.pdf?v=20270101"
     },
     {
       "name": "ZLYC-5V-2 · RWY23 ILS/DME 仪表进近图 (虚拟)",
@@ -3628,7 +3628,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-5V-2.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-5V-2.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-5V-2.pdf?v=20270101"
     },
     {
       "name": "ZLYC-6V-1 · RWY05 VOR/DME 仪表进近图 (虚拟)",
@@ -3637,7 +3637,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-6V-1.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-6V-1.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-6V-1.pdf?v=20270101"
     },
     {
       "name": "ZLYC-6V-2 · RWY23 VOR/DME 仪表进近图 (虚拟)",
@@ -3646,7 +3646,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-6V-2.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-6V-2.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-6V-2.pdf?v=20270101"
     },
     {
       "name": "ZLYC-7V-1 · RWY05 NDB 仪表进近图 (虚拟)",
@@ -3655,7 +3655,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-7V-1.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-7V-1.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-7V-1.pdf?v=20270101"
     },
     {
       "name": "ZLYC-7V-2 · RWY23 NDB 仪表进近图 (虚拟)",
@@ -3664,7 +3664,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-7V-2.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-7V-2.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-7V-2.pdf?v=20270101"
     },
     {
       "name": "ZLYC-9V-1 · RWY05 RNP 仪表进近图 (虚拟)",
@@ -3673,7 +3673,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-9V-1.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-9V-1.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-9V-1.pdf?v=20270101"
     },
     {
       "name": "ZLYC-9V-2 · RWY23 RNP 仪表进近图 (虚拟)",
@@ -3682,7 +3682,7 @@
       "group": "进近图 (虚拟)",
       "isModify": false,
       "fileName": "ZLYC-9V-2.pdf",
-      "url": "./charts/ZLYC_VIRTUAL/ZLYC-9V-2.pdf"
+      "url": "./charts/ZLYC_VIRTUAL/ZLYC-9V-2.pdf?v=20270101"
     }
   ],
   "stands": [],
