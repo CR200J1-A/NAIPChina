@@ -6343,6 +6343,34 @@
       "magVar": -8,
       "fir": "ZBPE",
       "isVirtual": true
+    },
+    {
+      "icao": "ZBNJ",
+      "iata": "",
+      "name": "北京/南郊 (虚拟)",
+      "region": "华北地区 (虚拟)",
+      "lat": 39.4833828,
+      "lon": 116.3720968,
+      "elevM": 25,
+      "elevFt": "82ft",
+      "maxRunwayM": 3800,
+      "magVar": -8,
+      "fir": "ZBPE",
+      "isVirtual": true
+    },
+    {
+      "icao": "ZLYC",
+      "iata": "",
+      "name": "西安/窑村 (虚拟)",
+      "region": "西北地区 (虚拟)",
+      "lat": 34.376684,
+      "lon": 109.1202143,
+      "elevM": 400,
+      "elevFt": "1312ft",
+      "maxRunwayM": 2800,
+      "magVar": -3.4,
+      "fir": "ZLHW",
+      "isVirtual": true
     }
   ],
   "jointMilitaryCount": 78,

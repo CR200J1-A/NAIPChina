@@ -3546,5 +3546,33 @@
     "runwayCount": 1,
     "procCount": 28,
     "isVirtual": true
+  },
+  {
+    "icao": "ZBNJ",
+    "name": "北京/南郊 (虚拟)",
+    "airportName": "北京/南郊 (虚拟程序)",
+    "file": "./data/airports/ZBNJ.json",
+    "url": "./data/airports/ZBNJ.json",
+    "lat": 39.4833828,
+    "lon": 116.3720968,
+    "waypointCount": 33,
+    "standCount": 0,
+    "runwayCount": 1,
+    "procCount": 29,
+    "isVirtual": true
+  },
+  {
+    "icao": "ZLYC",
+    "name": "西安/窑村 (虚拟)",
+    "airportName": "西安/临潼窑村 (虚拟)",
+    "file": "./data/airports/ZLYC.json",
+    "url": "./data/airports/ZLYC.json",
+    "lat": 34.376684,
+    "lon": 109.1202143,
+    "waypointCount": 40,
+    "standCount": 0,
+    "runwayCount": 1,
+    "procCount": 30,
+    "isVirtual": true
   }
 ]
