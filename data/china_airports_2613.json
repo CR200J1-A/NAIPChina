@@ -6371,6 +6371,34 @@
       "magVar": -3.4,
       "fir": "ZLHW",
       "isVirtual": true
+    },
+    {
+      "icao": "ZLHY",
+      "iata": "",
+      "name": "西安/户县 (虚拟)",
+      "region": "西北地区 (虚拟)",
+      "lat": 34.1530465,
+      "lon": 108.5992098,
+      "elevM": 420,
+      "elevFt": "1378ft",
+      "maxRunwayM": 2400,
+      "magVar": -3.4,
+      "fir": "ZLHW",
+      "isVirtual": true
+    },
+    {
+      "icao": "ZLYM",
+      "iata": "",
+      "name": "西安/阎良试飞院 (双跑道·虚拟)",
+      "region": "西北地区 (虚拟)",
+      "lat": 34.6433765,
+      "lon": 109.2405366,
+      "elevM": 375,
+      "elevFt": "1230ft",
+      "maxRunwayM": 3400,
+      "magVar": -3.4,
+      "fir": "ZLHW",
+      "isVirtual": true
     }
   ],
   "jointMilitaryCount": 78,

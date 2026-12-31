@@ -3574,5 +3574,33 @@
     "runwayCount": 1,
     "procCount": 34,
     "isVirtual": true
+  },
+  {
+    "icao": "ZLHY",
+    "name": "西安/户县 (虚拟)",
+    "airportName": "ZLHY / 西安户县 (鄠邑·虚拟) XI'AN / Huxian",
+    "file": "./data/airports/ZLHY.json",
+    "url": "./data/airports/ZLHY.json",
+    "lat": 34.1530465,
+    "lon": 108.5992098,
+    "waypointCount": 0,
+    "standCount": 0,
+    "runwayCount": 1,
+    "procCount": 34,
+    "isVirtual": true
+  },
+  {
+    "icao": "ZLYM",
+    "name": "西安/阎良试飞院 (双跑道·虚拟)",
+    "airportName": "ZLYM / 西安阎良试飞院 (双跑道·虚拟) XI'AN / Yanliang",
+    "file": "./data/airports/ZLYM.json",
+    "url": "./data/airports/ZLYM.json",
+    "lat": 34.6433765,
+    "lon": 109.2405366,
+    "waypointCount": 0,
+    "standCount": 0,
+    "runwayCount": 2,
+    "procCount": 68,
+    "isVirtual": true
   }
 ]
