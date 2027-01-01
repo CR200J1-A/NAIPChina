@@ -32,7 +32,7 @@ export function setChartCycle(cycle) {
 }
 
 export function getCyclePathPrefix(cycle = getChartCycle()) {
-  return cycle === '2613' ? '2613/' : '';
+  return cycle === '2606' ? '2606/' : '2613/';
 }
 
 export function getHfMirrorMode() {
@@ -93,20 +93,26 @@ export function getHfAirportUrl(icao, cycle = getChartCycle()) {
 export function getHfRegionUrl(region, mode = getHfMirrorMode(), cycle = getChartCycle()) {
   const cleanReg = String(region || '').trim().toUpperCase();
   if (!cleanReg) return HF_DATASET_TREE_URL;
-  if (cycle === '2613') {
-    return `${getHfBaseUrl(mode)}/tree/main/2613/${encodeURIComponent(cleanReg)}`;
-  }
-  return `${getHfBaseUrl(mode)}/resolve/main/packages/${encodeURIComponent(cleanReg)}.zip?download=true`;
+  const prefix = getCyclePathPrefix(cycle);
+  return `${getHfBaseUrl(mode)}/resolve/main/${prefix}packages/${encodeURIComponent(cleanReg)}.zip?download=true`;
 }
 
 export function getHfFullZipUrl(mode = getHfMirrorMode(), cycle = getChartCycle()) {
-  if (cycle === '2613') {
-    return `${getHfBaseUrl(mode)}/tree/main/2613`;
-  }
-  return `${getHfBaseUrl(mode)}/resolve/main/packages/CHINA_NAIP_ALL.zip?download=true`;
+  const prefix = getCyclePathPrefix(cycle);
+  return `${getHfBaseUrl(mode)}/resolve/main/${prefix}packages/CHINA_NAIP_ALL.zip?download=true`;
 }
 
-export const HF_FULL_ZIP_URL = `${HF_DATASET_WEB_BASE}/resolve/main/packages/CHINA_NAIP_ALL.zip?download=true`;
+export function getHfPackCandidateUrls(packName = 'CHINA_NAIP_ALL', cycle = getChartCycle()) {
+  const prefix = getCyclePathPrefix(cycle);
+  const cleanName = String(packName || 'CHINA_NAIP_ALL').replace(/\.zip$/i, '');
+  const pref = getHfMirrorMode();
+  const orderedModes = pref === 'official' ? ['official', 'mirror'] : ['mirror', 'official'];
+  return orderedModes.map(
+    (m) => `${getHfBaseUrl(m)}/resolve/main/${prefix}packages/${encodeURIComponent(cleanName)}.zip?download=true`
+  );
+}
+
+export const HF_FULL_ZIP_URL = `${HF_DATASET_WEB_BASE}/resolve/main/2613/packages/CHINA_NAIP_ALL.zip?download=true`;
 
 export function triggerBlobDownload(blob, filename) {
   const objUrl = URL.createObjectURL(blob);
@@ -271,16 +277,23 @@ export function isAndroidNativeApp() {
 
 export async function getLocalChartsFolderStatus() {
   const plugin = getAndroidPlugin();
-  if (!plugin) return { available: false, configured: false, folderName: '' };
+  if (!plugin) return { available: false, configured: false, folderName: '', mode: 'none', managedCount2613: 0, managedCount2606: 0, freeSpaceMB: -1, downloading: false };
   try {
     const res = await plugin.getFolderStatus();
     return {
       available: true,
       configured: Boolean(res?.configured),
       folderName: res?.folderName || '',
+      mode: res?.mode || 'none',
+      managedCount2613: Number(res?.managedCount2613 || 0),
+      managedCount2606: Number(res?.managedCount2606 || 0),
+      managedTotal: Number(res?.managedTotal || 0),
+      freeSpaceMB: Number(res?.freeSpaceMB ?? -1),
+      downloading: Boolean(res?.downloading),
+      lastPackLabel: res?.lastPackLabel || '',
     };
   } catch {
-    return { available: true, configured: false, folderName: '' };
+    return { available: true, configured: false, folderName: '', mode: 'none', managedCount2613: 0, managedCount2606: 0, freeSpaceMB: -1, downloading: false };
   }
 }
 
@@ -296,6 +309,53 @@ export async function pickLocalChartsFolder() {
     cancelled: Boolean(res?.cancelled),
     folderName: res?.folderName || '',
   };
+}
+
+export async function downloadAndInstallAndroidPack({
+  packName = 'CHINA_NAIP_ALL',
+  packLabel = '全国完整航图包',
+  cycle = getChartCycle(),
+  onProgress,
+} = {}) {
+  const plugin = getAndroidPlugin();
+  if (!plugin || typeof plugin.downloadAndInstallPack !== 'function') {
+    throw new Error('当前环境不支持原生一键下载解压，请使用最新版 Android APK');
+  }
+  const urls = getHfPackCandidateUrls(packName, cycle);
+  let listenerHandle = null;
+  if (onProgress && typeof plugin.addListener === 'function') {
+    listenerHandle = await plugin.addListener('packDownloadProgress', (ev) => {
+      try {
+        onProgress(ev || {});
+      } catch {}
+    });
+  }
+  try {
+    return await plugin.downloadAndInstallPack({
+      urls,
+      cycle,
+      packName,
+      packLabel,
+    });
+  } finally {
+    if (listenerHandle && typeof listenerHandle.remove === 'function') {
+      try {
+        await listenerHandle.remove();
+      } catch {}
+    }
+  }
+}
+
+export async function cancelAndroidPackDownload() {
+  const plugin = getAndroidPlugin();
+  if (!plugin || typeof plugin.cancelPackDownload !== 'function') return;
+  return await plugin.cancelPackDownload();
+}
+
+export async function clearAndroidManagedCharts(cycle = 'all') {
+  const plugin = getAndroidPlugin();
+  if (!plugin || typeof plugin.clearManagedCharts !== 'function') return;
+  return await plugin.clearManagedCharts({ cycle });
 }
 
 function base64ToUint8Array(b64) {
@@ -347,7 +407,7 @@ export async function fetchChartPdfBytes(urlOrMeta) {
   const plugin = getAndroidPlugin();
   if (plugin && file) {
     try {
-      const res = await plugin.readChartPdf({ icao, file });
+      const res = await plugin.readChartPdf({ icao, file, cycle });
       if (res?.base64) {
         return base64ToUint8Array(res.base64);
       }

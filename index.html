@@ -281,11 +281,23 @@
             <button type="button" id="btnOpenDownloadCenter" class="btn btn-primary btn-xs">📦 区域 / 完整下载</button>
           </div>
           <div id="androidChartDirBox" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.35);display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span id="androidChartDirStatus" style="font-size:11.5px;color:#e0f2fe;">未关联手机本地航图目录</span>
-              <button type="button" id="btnPickAndroidChartDir" class="btn btn-primary btn-xs">📂 关联航图目录</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" id="btnAndroidAutoSyncHf" class="btn btn-primary btn-xs">⬇ 一键下载解压并关联</button>
+                <button type="button" id="btnPickAndroidChartDir" class="btn btn-secondary btn-xs">📂 手动关联目录</button>
+              </div>
             </div>
-            <div style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">✨ <strong>已支持云端直读</strong>：无需导入即可直接点开预览全部 8,955 张原版高清 NAIP 航图（自动走国内镜像）。如需离线使用，点上方「📦 区域 / 完整下载」下载解压后点此关联本地文件夹即可。</div>
+            <div id="androidPackProgressWrap" class="hidden" style="display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:6px;background:rgba(15,23,42,0.55);border:1px solid rgba(56,189,248,0.25);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span id="androidPackProgressText" style="font-size:11px;color:#bae6fd;line-height:1.35;">准备下载...</span>
+                <button type="button" id="btnCancelAndroidPack" class="btn btn-ghost btn-xs" style="color:#f87171;padding:2px 6px;">取消</button>
+              </div>
+              <div style="height:6px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
+                <div id="androidPackProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#34d399);transition:width 0.2s ease;"></div>
+              </div>
+            </div>
+            <div style="font-size:10.5px;color:var(--text-muted);line-height:1.4;">✨ <strong>一键离线安装</strong>：点击上方「⬇ 一键下载解压并关联」或打开「📦 区域 / 完整下载」选择任意大区 / 全国包，将自动从 Hugging Face（优先国内镜像）下载、解压并绑定到本应用，解压后自动清理临时压缩包。</div>
           </div>
         </section>
 
@@ -554,9 +566,18 @@
         </div>
 
         <div class="dl-section">
-          <div class="dl-section-title">3. 完整全国航图包（275 座机场 / 8,955 张原版 PDF / 约 3.14 GB）</div>
-          <div class="dl-full-actions">
-            <a id="dlFullDatasetLink" class="btn btn-primary btn-sm" href="https://huggingface.co/datasets/jyi0814/china-naip-charts/resolve/main/packages/CHINA_NAIP_ALL.zip?download=true" download="CHINA_NAIP_ALL.zip">⬇ 一键下载完整全国航图 (CHINA_NAIP_ALL.zip)</a>
+          <div id="dlFullSectionTitle" class="dl-section-title">3. 完整全国航图包（2613 期 · 9,291 张原版 PDF / 约 3.0 GB）</div>
+          <div class="dl-full-actions" style="display:flex;flex-direction:column;gap:8px;">
+            <a id="dlFullDatasetLink" class="btn btn-primary btn-sm" href="https://hf-mirror.com/datasets/jyi0814/china-naip-charts/resolve/main/2613/packages/CHINA_NAIP_ALL.zip?download=true" download="CHINA_NAIP_ALL.zip">⬇ 一键下载完整全国航图 (2613 · CHINA_NAIP_ALL.zip)</a>
+            <div id="dlModalAndroidProgress" class="hidden" style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span id="dlModalAndroidProgressText" style="font-size:11.5px;color:#bae6fd;">准备下载...</span>
+                <button type="button" id="btnCancelModalPack" class="btn btn-ghost btn-xs" style="color:#f87171;">取消</button>
+              </div>
+              <div style="height:7px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
+                <div id="dlModalAndroidProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#34d399);transition:width 0.2s ease;"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -651,7 +672,7 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script>
     (function forceCacheFlush() {
-      const TARGET_VER = '20261229q';
+      const TARGET_VER = '20270101a';
       try {
         if (localStorage.getItem('ndp_cache_ver') === TARGET_VER) return;
         localStorage.setItem('ndp_cache_ver', TARGET_VER);
@@ -668,7 +689,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=20261229q"></script>
+  <script type="module" src="./js/app.js?v=20270101a"></script>
   <script type="module" src="./js/fenix_bridge.js"></script>
   <script src="./js/mobile_shell.js"></script>
 </body>

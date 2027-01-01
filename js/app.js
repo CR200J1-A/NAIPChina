@@ -18,6 +18,8 @@ import {
   isAndroidNativeApp,
   getLocalChartsFolderStatus,
   pickLocalChartsFolder,
+  downloadAndInstallAndroidPack,
+  cancelAndroidPackDownload,
   fetchChartPdfBytes,
   HF_REGIONS,
   HF_FULL_ZIP_URL,
@@ -3386,28 +3388,130 @@ airportSearchInput.addEventListener('input', () => {
   }
 })();
 
-// Android Native Local Charts Directory Picker (SAF)
+// Shared Android Native One-Click Hugging Face Pack Downloader & Extractor
+let androidPackSyncRunning = false;
+let refreshAndroidLocalChartsStatus = null;
+
+async function startAndroidPackAutoInstall(packName, packLabel, cycle = getChartCycle()) {
+  if (!isAndroidNativeApp()) return;
+  if (androidPackSyncRunning) {
+    showStatus('当前已有航图资料包正在下载或解压，请稍候...', true);
+    return;
+  }
+  androidPackSyncRunning = true;
+
+  const sideWrap = document.getElementById('androidPackProgressWrap');
+  const sideText = document.getElementById('androidPackProgressText');
+  const sideBar = document.getElementById('androidPackProgressBar');
+  const sideBtn = document.getElementById('btnAndroidAutoSyncHf');
+  const modalWrap = document.getElementById('dlModalAndroidProgress');
+  const modalText = document.getElementById('dlModalAndroidProgressText');
+  const modalBar = document.getElementById('dlModalAndroidProgressBar');
+
+  const setProgressUi = (text, pct, show = true) => {
+    if (sideWrap) sideWrap.classList.toggle('hidden', !show);
+    if (modalWrap) modalWrap.classList.toggle('hidden', !show);
+    if (sideText && text) sideText.textContent = text;
+    if (modalText && text) modalText.textContent = text;
+    if (typeof pct === 'number') {
+      const clamped = Math.max(0, Math.min(100, pct));
+      if (sideBar) sideBar.style.width = `${clamped}%`;
+      if (modalBar) modalBar.style.width = `${clamped}%`;
+    }
+  };
+
+  if (sideBtn) sideBtn.disabled = true;
+  setProgressUi(`正在连接 Hugging Face 下载 ${cycle} 期 ${packLabel}...`, 2, true);
+  showStatus(`开始一键下载并安装 ${cycle} 期 ${packLabel}...`);
+
+  try {
+    const res = await downloadAndInstallAndroidPack({
+      packName,
+      packLabel,
+      cycle,
+      onProgress: (ev) => {
+        const stage = ev.stage || '';
+        const msg = ev.message || '处理中...';
+        let pct = Number(ev.percent || 0);
+        if (stage === 'connecting') pct = 3;
+        else if (stage === 'downloading') pct = Math.max(5, Math.min(82, Math.round(pct * 0.82)));
+        else if (stage === 'extracting') pct = Math.min(98, 84 + Math.min(14, Math.floor((ev.extractedFiles || 0) / 100)));
+        else if (stage === 'done') pct = 100;
+        setProgressUi(msg, pct, true);
+      },
+    });
+    renderedOverlayCache.clear();
+    if (typeof refreshAndroidLocalChartsStatus === 'function') {
+      await refreshAndroidLocalChartsStatus();
+    }
+    const doneMsg = `✅ 已完成！${cycle} 期 ${packLabel} 已解压 ${res?.extractedFiles || 0} 个文件并自动关联（本周期共 ${res?.totalInCycle || 0} 张离线航图）`;
+    setProgressUi(doneMsg, 100, true);
+    showStatus(doneMsg);
+    if (state.activeOverlayId) {
+      applyActiveOverlay();
+    }
+  } catch (err) {
+    const msg = err?.message || String(err);
+    if (msg.includes('CANCELLED')) {
+      setProgressUi('已取消下载', 0, false);
+      showStatus('已取消航图包下载');
+    } else {
+      setProgressUi(`❌ ${msg}`, 0, true);
+      showStatus(`❌ 自动下载解压失败: ${msg}`, true);
+    }
+  } finally {
+    androidPackSyncRunning = false;
+    if (sideBtn) sideBtn.disabled = false;
+  }
+}
+
+// Android Native Local Charts Directory Picker (SAF) + One-Click HF Auto-Install
 async function initAndroidLocalChartsUi() {
   if (!isAndroidNativeApp()) return;
   const box = document.getElementById('androidChartDirBox');
   const statusEl = document.getElementById('androidChartDirStatus');
   const btn = document.getElementById('btnPickAndroidChartDir');
+  const autoBtn = document.getElementById('btnAndroidAutoSyncHf');
+  const cancelBtn = document.getElementById('btnCancelAndroidPack');
+  const cancelModalBtn = document.getElementById('btnCancelModalPack');
   if (!box || !statusEl || !btn) return;
 
   box.classList.remove('hidden');
 
   const refreshStatus = async () => {
     const st = await getLocalChartsFolderStatus();
+    const cycle = getChartCycle();
+    if (autoBtn) {
+      autoBtn.textContent = `⬇ 一键下载解压 (${cycle}全包)`;
+    }
     if (st.configured) {
-      statusEl.textContent = `✓ 已关联手机航图目录：${st.folderName}`;
+      const spaceHint = st.freeSpaceMB > 0 ? ` · 剩余 ${(st.freeSpaceMB / 1024).toFixed(1)} GB` : '';
+      statusEl.textContent = `✓ 已关联：${st.folderName}${spaceHint}`;
       statusEl.style.color = '#34d399';
-      btn.textContent = '📂 更换目录';
+      btn.textContent = '📂 手动目录';
     } else {
-      statusEl.textContent = '未关联手机本地航图目录';
+      const spaceHint = st.freeSpaceMB > 0 ? `（可用 ${(st.freeSpaceMB / 1024).toFixed(1)} GB）` : '';
+      statusEl.textContent = `尚未下载离线航图包${spaceHint}`;
       statusEl.style.color = '#fbbf24';
-      btn.textContent = '📂 关联航图目录';
+      btn.textContent = '📂 手动目录';
     }
   };
+  refreshAndroidLocalChartsStatus = refreshStatus;
+
+  if (autoBtn) {
+    autoBtn.addEventListener('click', () => {
+      const cycle = getChartCycle();
+      startAndroidPackAutoInstall('CHINA_NAIP_ALL', '全国完整航图包', cycle);
+    });
+  }
+
+  const onCancelClick = async () => {
+    try {
+      await cancelAndroidPackDownload();
+    } catch {}
+  };
+  if (cancelBtn) cancelBtn.addEventListener('click', onCancelClick);
+  if (cancelModalBtn) cancelModalBtn.addEventListener('click', onCancelClick);
 
   btn.addEventListener('click', async () => {
     try {
@@ -3467,27 +3571,54 @@ function initChartDownloadCenterUi() {
     if (btnOfficial) {
       btnOfficial.className = mode === 'official' ? 'btn btn-primary btn-xs' : 'btn btn-secondary btn-xs';
     }
+    const fullTitle = document.getElementById('dlFullSectionTitle');
+    const isAndroid = isAndroidNativeApp();
+    if (fullTitle) {
+      fullTitle.textContent = cycle === '2613'
+        ? '3. 完整全国航图包（2613 期 · 9,291 张原版 PDF / 约 3.0 GB）'
+        : '3. 完整全国航图包（2606 期 · 8,955 张原版 PDF / 约 3.14 GB）';
+    }
     if (fullLink) {
       fullLink.href = getHfFullZipUrl(mode, cycle);
-      if (cycle === '2613') {
-        fullLink.removeAttribute('download');
-        fullLink.target = '_blank';
-        fullLink.textContent = '📂 打开 2613 期完整云端航图库 (Hugging Face / 镜像)';
-      } else {
-        fullLink.setAttribute('download', 'CHINA_NAIP_ALL.zip');
-        fullLink.removeAttribute('target');
-        fullLink.textContent = '⬇ 一键下载完整全国航图 (CHINA_NAIP_ALL.zip)';
-      }
+      fullLink.setAttribute('download', `CHINA_NAIP_${cycle}_ALL.zip`);
+      fullLink.removeAttribute('target');
+      fullLink.textContent = isAndroid
+        ? `⬇ 一键自动下载解压并关联 (${cycle} 期全国完整包)`
+        : `⬇ 一键下载完整全国航图 (${cycle} 期 · CHINA_NAIP_ALL.zip)`;
     }
     if (regionsGrid) {
       regionsGrid.innerHTML = HF_REGIONS.map(
-        (r) => `<a class="dl-region-link" href="${getHfRegionUrl(r.code, mode, cycle)}" ${cycle === '2613' ? 'target="_blank" rel="noopener"' : `download="${r.code}_NAIP_Charts.zip"`}>
+        (r) => `<a class="dl-region-link" data-region="${r.code}" data-region-name="${r.name}" href="${getHfRegionUrl(r.code, mode, cycle)}" download="${r.code}_NAIP_${cycle}_Charts.zip">
           <span class="dl-region-code">${r.code}</span>
-          <span>${r.name}</span>
+          <span>${isAndroid ? `${r.name} · 自动解压关联` : r.name}</span>
         </a>`
       ).join('');
     }
+    if (typeof refreshAndroidLocalChartsStatus === 'function') {
+      refreshAndroidLocalChartsStatus();
+    }
   };
+
+  if (isAndroidNativeApp()) {
+    if (fullLink) {
+      fullLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        startAndroidPackAutoInstall('CHINA_NAIP_ALL', '全国完整航图包', getChartCycle());
+      });
+    }
+    if (regionsGrid) {
+      regionsGrid.addEventListener('click', (e) => {
+        const link = e.target.closest('a.dl-region-link');
+        if (!link) return;
+        e.preventDefault();
+        const code = link.dataset.region;
+        const name = link.dataset.regionName || code;
+        if (code) {
+          startAndroidPackAutoInstall(code, `${code} ${name}`, getChartCycle());
+        }
+      });
+    }
+  }
 
   const switchCycle = async (targetCycle) => {
     setChartCycle(targetCycle);
