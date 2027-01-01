@@ -3447,8 +3447,8 @@ async function startAndroidPackAutoInstall(packName, packLabel, cycle = getChart
     const doneMsg = `✅ 已完成！${cycle} 期 ${packLabel} 已解压 ${res?.extractedFiles || 0} 个文件并自动关联（本周期共 ${res?.totalInCycle || 0} 张离线航图）`;
     setProgressUi(doneMsg, 100, true);
     showStatus(doneMsg);
-    if (state.activeOverlayId) {
-      applyActiveOverlay();
+    if (state.activeOverlayId && state.activeOverlayId !== 'none') {
+      applyChartOverlay(state.activeOverlayId, false);
     }
   } catch (err) {
     const msg = err?.message || String(err);
@@ -3520,8 +3520,8 @@ async function initAndroidLocalChartsUi() {
         renderedOverlayCache.clear();
         await refreshStatus();
         showStatus(`已关联手机航图目录「${res.folderName}」，现在可离线预览全套 PDF 航图并叠加机场底图！`);
-        if (state.activeOverlayId) {
-          applyActiveOverlay();
+        if (state.activeOverlayId && state.activeOverlayId !== 'none') {
+          applyChartOverlay(state.activeOverlayId, false);
         }
       }
     } catch (err) {
